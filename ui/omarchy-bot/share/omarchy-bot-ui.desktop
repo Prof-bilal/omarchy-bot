@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Omarchy Bot
+Comment=Chat with your subscription agents, verified
+Exec=omarchy-bot-ui
+Icon=omarchy-bot-ui
+Terminal=false
+Categories=Development;Utility;
+StartupWMClass=omarchy-bot-ui

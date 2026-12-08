@@ -1,0 +1,1 @@
+"""Omarchy-bot core package."""

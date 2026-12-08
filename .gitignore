@@ -1,0 +1,12 @@
+# Build output
+build/
+ui/omarchy-bot/build/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local runtime state (status snapshots, agent audit log)
+.omarchy_bot/
+.ai/
