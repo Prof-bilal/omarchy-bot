@@ -7,8 +7,10 @@
         <file alias="PluginsPage.qml">PluginsPage.qml</file>
         <file alias="BotPage.qml">BotPage.qml</file>
         <file alias="RunsPage.qml">RunsPage.qml</file>
+        <file alias="RunDetailPage.qml">RunDetailPage.qml</file>
         <file alias="ApprovalsPage.qml">ApprovalsPage.qml</file>
         <file alias="PulsePage.qml">PulsePage.qml</file>
+        <file alias="LedgerPage.qml">LedgerPage.qml</file>
         <file alias="BriefPage.qml">BriefPage.qml</file>
         <file alias="MemoryPage.qml">MemoryPage.qml</file>
         <file alias="ModelsPage.qml">ModelsPage.qml</file>
@@ -25,6 +27,8 @@
         <file alias="icons/nav/AiBrain.svg">icons/nav/AiBrain.svg</file>
         <file alias="icons/nav/Cpu.svg">icons/nav/Cpu.svg</file>
         <file alias="icons/nav/Settings.svg">icons/nav/Settings.svg</file>
+        <file alias="icons/nav/Notebook.svg">icons/nav/Notebook.svg</file>
+        <file alias="icons/nav/Bell.svg">icons/nav/Bell.svg</file>
         <file alias="icons/nav/Paperclip.svg">icons/nav/Paperclip.svg</file>
         <file alias="icons/gmail.svg">icons/gmail.svg</file>
         <file alias="icons/imap.svg">icons/imap.svg</file>
@@ -48,6 +52,7 @@
         <file alias="components/AgentAvatar.qml">components/AgentAvatar.qml</file>
         <file alias="components/BrandMark.qml">components/BrandMark.qml</file>
         <file alias="components/BotAvatar.qml">components/BotAvatar.qml</file>
+        <file alias="components/Toast.qml">components/Toast.qml</file>
         <file alias="omarchy-bot-ui.svg">../share/omarchy-bot-ui.svg</file>
     </qresource>
 </RCC>

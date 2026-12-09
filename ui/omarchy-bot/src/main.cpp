@@ -10,6 +10,7 @@
 #include <QTimer>
 #include <QUrl>
 
+#include "ledger.h"
 #include "settings.h"
 #include "svgicon.h"
 #include "theme.h"
@@ -29,12 +30,14 @@ int main(int argc, char *argv[]) {
 
     Theme theme;
     SettingsStore settings;
+    LedgerStore ledger;
 
     registerOmarchyBotTypes();
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("appSettings", &settings);
+    engine.rootContext()->setContextProperty("ledger", &ledger);
     engine.load(QUrl("qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;

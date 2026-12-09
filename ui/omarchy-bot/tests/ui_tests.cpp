@@ -1,5 +1,6 @@
 #include <QQmlApplicationEngine>
 
+#include "ledger.h"
 #include "settings.h"
 #include "svgicon.h"
 #include <QQmlContext>
@@ -35,16 +36,35 @@ private slots:
         QVERIFY(!palette.light);
     }
 
+    void readsLedgerJsonlNewestFirst() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.path() + "/ledger.jsonl";
+        QVERIFY(write(path,
+                      "{\"ts\": 1, \"event\": \"run_started\", \"bot_id\": \"mechanic\", \"task\": \"first\"}\n"
+                      "not json at all\n"
+                      "{\"ts\": 2, \"event\": \"iteration_verified\", \"iter\": 1, \"passed\": false}\n"));
+
+        LedgerStore store(path);
+        QVERIFY(store.exists());
+        const QVariantList entries = store.entries();
+        QCOMPARE(entries.size(), 2);
+        QCOMPARE(entries.at(0).toMap().value("event").toString(), QString("iteration_verified"));
+        QCOMPARE(entries.at(1).toMap().value("task").toString(), QString("first"));
+    }
+
     void loadsDashboardAndSwitchesPages() {
         QTemporaryDir settingsDir;
         QVERIFY(settingsDir.isValid());
         qputenv("OMARCHY_BOT_SETTINGS", (settingsDir.path() + "/settings.json").toUtf8());
         Theme theme;
         SettingsStore settings;
+        LedgerStore ledger(settingsDir.path() + "/ledger.jsonl");
         registerOmarchyBotTypes();
         QQmlApplicationEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("appSettings", &settings);
+        engine.rootContext()->setContextProperty("ledger", &ledger);
         engine.load(QUrl("qrc:/Main.qml"));
         QVERIFY(!engine.rootObjects().isEmpty());
 
@@ -58,6 +78,20 @@ private slots:
 
         window->setProperty("page", "settings");
         QCOMPARE(window->property("page").toString(), QString("settings"));
+
+        // No ledger file in the temp settings dir: the page must still load.
+        window->setProperty("page", "ledger");
+        QCOMPARE(window->property("page").toString(), QString("ledger"));
+
+        // The full run page has to survive being opened without a run, so a
+        // stale sidebar entry cannot take the whole window down.
+        window->setProperty("page", "run");
+        QCOMPARE(window->property("page").toString(), QString("run"));
+        window->setProperty("activeRun", QVariant());
+        QVERIFY(window->property("activeRun").isNull());
+
+        // Notifications arrive unread and the shell counts them.
+        QCOMPARE(window->property("unreadCount").toInt(), 3);
     }
 };
 

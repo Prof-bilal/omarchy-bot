@@ -13,6 +13,15 @@ Item {
     property string filter: "All"
     property string openId: ""
     property string decided: ""      // approved | rejected (for the open item)
+    property bool approveAllOpen: false
+
+    readonly property int pendingSends: {
+        var n = 0
+        for (var i = 0; i < items.length; i++)
+            if (items[i].cls === "send")
+                n++
+        return n
+    }
 
     readonly property var filters: ["All", "Send", "Publish", "Merge", "Spend", "Delete"]
 
@@ -73,6 +82,16 @@ Item {
         return null
     }
 
+    function approveAllSends() {
+        var sends = []
+        for (var i = 0; i < items.length; i++)
+            if (items[i].cls === "send")
+                sends.push(items[i].id)
+        for (var j = 0; j < sends.length; j++)
+            page.resolve(sends[j], true)
+        page.approveAllOpen = false
+    }
+
     function resolve(id, approval) {
         var it = itemById(id)
         if (!it)
@@ -113,6 +132,7 @@ Item {
                 }
 
                 Rectangle {
+                    visible: page.pendingSends > 0
                     width: approveAllRow.implicitWidth + 22
                     height: 30
                     radius: 15
@@ -140,14 +160,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            var sends = []
-                            for (var i = 0; i < page.items.length; i++)
-                                if (page.items[i].cls === "send")
-                                    sends.push(page.items[i].id)
-                            for (var j = 0; j < sends.length; j++)
-                                page.resolve(sends[j], true)
-                        }
+                        onClicked: page.approveAllOpen = true
                     }
                 }
             }
@@ -497,6 +510,149 @@ Item {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: page.resolve(page.openId, true)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------ approve all sends
+    // A bulk send is the one place where a single click fires several side
+    // effects, so it asks first and lists what is about to leave.
+    Rectangle {
+        anchors.fill: parent
+        z: 60
+        visible: page.approveAllOpen
+        color: Qt.rgba(0, 0, 0, 0.55)
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: page.approveAllOpen = false
+        }
+
+        Rectangle {
+            width: 440
+            height: approveBody.implicitHeight + 44
+            anchors.centerIn: parent
+            radius: 18
+            color: page.colors.background
+            border.width: 1
+            border.color: page.colors.border
+
+            MouseArea { anchors.fill: parent }
+
+            Column {
+                id: approveBody
+                anchors.fill: parent
+                anchors.margins: 22
+                spacing: 12
+
+                Text {
+                    width: parent.width
+                    text: qsTr("Approve ") + page.pendingSends
+                          + (page.pendingSends === 1 ? qsTr(" send?") : qsTr(" sends?"))
+                    color: page.colors.text
+                    font.pixelSize: 16
+                    font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
+                }
+
+                Text {
+                    width: parent.width
+                    text: qsTr("They leave your inbox immediately, and one click covers all of them. This is the only step in the app that acts without a second look.")
+                    color: page.colors.muted
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                }
+
+                Column {
+                    width: parent.width
+                    spacing: 6
+
+                    Repeater {
+                        model: page.items
+
+                        Item {
+                            required property var modelData
+                            width: parent.width
+                            height: modelData.cls === "send" ? 26 : 0
+                            visible: modelData.cls === "send"
+
+                            Rectangle {
+                                width: 6
+                                height: 6
+                                radius: 3
+                                x: 2
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: page.classColor("send")
+                            }
+                            Text {
+                                x: 16
+                                width: parent.width - 16
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.title + " · " + modelData.target
+                                color: page.colors.text
+                                opacity: 0.85
+                                font.pixelSize: 11
+                                elide: Text.ElideRight
+                                textFormat: Text.PlainText
+                            }
+                        }
+                    }
+                }
+
+                Item {
+                    width: parent.width
+                    height: 34
+
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+
+                        Rectangle {
+                            width: cancelAllText.implicitWidth + 26
+                            height: 32
+                            radius: 16
+                            color: "transparent"
+                            border.width: 1
+                            border.color: page.colors.border
+
+                            Text {
+                                id: cancelAllText
+                                anchors.centerIn: parent
+                                text: qsTr("Cancel")
+                                color: page.colors.text
+                                font.pixelSize: 12
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: page.approveAllOpen = false
+                            }
+                        }
+
+                        Rectangle {
+                            width: confirmAllText.implicitWidth + 30
+                            height: 32
+                            radius: 16
+                            color: page.colors.accent
+
+                            Text {
+                                id: confirmAllText
+                                anchors.centerIn: parent
+                                text: qsTr("Approve ") + page.pendingSends
+                                      + (page.pendingSends === 1 ? qsTr(" send") : qsTr(" sends"))
+                                color: page.colors.accentText
+                                font.pixelSize: 12
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: page.approveAllSends()
                             }
                         }
                     }

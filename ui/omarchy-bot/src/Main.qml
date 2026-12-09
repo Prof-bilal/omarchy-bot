@@ -22,11 +22,72 @@ ApplicationWindow {
     Material.background: pal.background
     Material.foreground: pal.text
 
-    property string page: "crew" // crew | plugins | runs | approvals | pulse | brief | memory | models | bot | chat | settings
+    property string page: "crew" // crew | plugins | runs | approvals | pulse | brief | memory | models | ledger | bot | run | chat | settings
     property string botId: ""
     property bool typing: false
     property bool setupOpen: false
     property string chatTitle: qsTr("Why does test_user_login fail?")
+    property int currentSession: -1
+
+    // The full run view is opened from the Runs detail rail; it needs the run
+    // itself, not just its index, so both travel together.
+    property var activeRun: null
+    property int activeRunIndex: -1
+
+    // AGENTS.md: a rate limit is a cooldown, never a blind retry. The core
+    // reports the window and the reroute; this strip is where it is visible.
+    property string cooledAgent: "Codex"
+    property string cooledReroute: "opencode · qwen3-coder"
+    property int cooldownLeft: 767
+    property bool cooldownDismissed: false
+    property bool rerouted: false
+    readonly property bool cooldownActive: cooldownLeft > 0 && !cooldownDismissed
+
+    function clockText(seconds) {
+        const m = Math.floor(seconds / 60)
+        const s = seconds % 60
+        return m + ":" + (s < 10 ? "0" + s : s)
+    }
+
+    // ------------------------------------------------------- notifications
+    property bool notifOpen: false
+    property var notifications: [
+        { id: 1, tone: "red", title: qsTr("Verifier failed · Mechanic"), body: qsTr("exp-42 stopped at iteration 5/5 · nothing merged"), when: qsTr("4m"), page: "runs", unread: true },
+        { id: 2, tone: "yellow", title: qsTr("2 sends need you"), body: qsTr("Sales drafted 4 outreach emails · nothing sent"), when: qsTr("12m"), page: "approvals", unread: true },
+        { id: 3, tone: "yellow", title: qsTr("Codex is cooling down"), body: qsTr("Rate limited · tier-1 fixes route to OpenCode"), when: qsTr("26m"), page: "models", unread: true },
+        { id: 4, tone: "green", title: qsTr("Brief for week 49 is ready"), body: qsTr("4 ideas · 1 verified, 1 partial, 1 killed, 1 new"), when: qsTr("1h"), page: "brief", unread: false },
+        { id: 5, tone: "blue", title: qsTr("Domain sweep merged"), body: qsTr("exp-38 · 7 files · verifier exit 0"), when: qsTr("3h"), page: "runs", unread: false }
+    ]
+    readonly property int unreadCount: {
+        var n = 0
+        for (var i = 0; i < notifications.length; i++)
+            if (notifications[i].unread)
+                n++
+        return n
+    }
+
+    function openNotification(n) {
+        var next = []
+        for (var i = 0; i < notifications.length; i++) {
+            var item = notifications[i]
+            next.push(item.id === n.id ? { id: item.id, tone: item.tone, title: item.title,
+                                           body: item.body, when: item.when, page: item.page,
+                                           unread: false } : item)
+        }
+        notifications = next
+        notifOpen = false
+        page = n.page
+    }
+
+    function markAllRead() {
+        var next = []
+        for (var i = 0; i < notifications.length; i++) {
+            var item = notifications[i]
+            next.push({ id: item.id, tone: item.tone, title: item.title, body: item.body,
+                        when: item.when, page: item.page, unread: false })
+        }
+        notifications = next
+    }
 
     // Omarchy's palette, with an optional neutral override. A theme is
     // single-mode, so pinning the opposite mode uses these local colors
@@ -89,6 +150,43 @@ ApplicationWindow {
         ListElement { title: "Worktree for exp-3"; when: "1d"; bot: "Auditor"; toneName: "orange"; kind: "auditor" }
         ListElement { title: "pc-Handler thresholds"; when: "2d"; bot: "pc-Handler"; toneName: "muted"; kind: "ops" }
         ListElement { title: "Ledger schema"; when: "4d"; bot: "Archivist"; toneName: "cyan"; kind: "archivist" }
+    }
+
+    // Each Recent row opens its own thread instead of the one fixture chat.
+    readonly property var sessionSeeds: [
+        { q: "Why does test_user_login fail?",
+          a: "Fixture ordering: conftest.py builds the app fixture before the database one, so the session table is missing. Making app depend on db_session fixes it — /run fix the fixture order starts that in a worktree.",
+          code: "$ pytest -q\n3 passed, 1 failed" },
+        { q: "What happens when claude -p hits a rate limit?",
+          a: "The run is marked rate_limited, the loop cools that agent down instead of retrying, and the next tier-1 task routes to a free agent. The cooldown window is in the strip at the top; nothing is silently retried.",
+          code: "" },
+        { q: "Is exp-3 still using disk?",
+          a: "exp-3 is a read-only worktree at 41 MB. It is kept because the verifier never ran clean; removing it is safe once you decide the experiment is dead.",
+          code: "$ du -sh ~/.local/state/omarchy-bot/worktrees/exp-3\n41M" },
+        { q: "Are the pc-Handler thresholds too tight?",
+          a: "Disk at 80% is the only one close. RAM 48% and load 3.2 are normal for this machine, so I would move the disk alert to 88% and keep RAM where it is.",
+          code: "" },
+        { q: "What does the ledger actually record?",
+          a: "One JSON line per event: run_started, iteration_verified, rate_limited, pc_health_alert. Each carries the bot, the adapter, the verifier result and an intent — the Ledger page reads that file directly.",
+          code: "" }
+    ]
+
+    function openSession(idx) {
+        const seed = sessionSeeds[idx]
+        if (!seed)
+            return
+        messages.clear()
+        typing = false
+        var user = blankMessage("user")
+        user.body = seed.q
+        messages.append(user)
+        var assistant = blankMessage("assistant")
+        assistant.body = seed.a
+        assistant.code = seed.code
+        messages.append(assistant)
+        chatTitle = sessions.get(idx).title
+        currentSession = idx
+        page = "chat"
     }
 
             ListModel {
@@ -203,6 +301,7 @@ ApplicationWindow {
         messages.clear()
         typing = false
         chatTitle = qsTr("New chat")
+        currentSession = -1
         page = "chat"
     }
 
@@ -212,8 +311,8 @@ ApplicationWindow {
         interval: 650
         onTriggered: {
             win.typing = false
-            win.messages.append(win.blankMessage("assistant"))
-            win.streamMessage = win.messages.count - 1
+            messages.append(win.blankMessage("assistant"))
+            win.streamMessage = messages.count - 1
             win.streamIndex = 0
             streamTimer.restart()
         }
@@ -225,7 +324,7 @@ ApplicationWindow {
         repeat: true
         onTriggered: {
             win.streamIndex = Math.min(win.pendingReply.length, win.streamIndex + 3)
-            win.messages.setProperty(win.streamMessage, "body", win.pendingReply.substring(0, win.streamIndex))
+            messages.setProperty(win.streamMessage, "body", win.pendingReply.substring(0, win.streamIndex))
             if (win.streamIndex >= win.pendingReply.length)
                 streamTimer.stop()
         }
@@ -360,11 +459,126 @@ ApplicationWindow {
         }
     }
 
+    // -------------------------------------------------------- quota strip
+    // Shown only while an agent is cooling down, with a live countdown. It
+    // pushes the pages down rather than floating over them, so nothing is
+    // covered while it is up.
+    Rectangle {
+        id: quotaStrip
+        z: 18
+        anchors.top: topBar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: win.cooldownActive ? 36 : 0
+        visible: height > 0
+        clip: true
+        color: Qt.rgba(pal.yellow.r, pal.yellow.g, pal.yellow.b, 0.10)
+
+        Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 1
+            color: Qt.rgba(pal.yellow.r, pal.yellow.g, pal.yellow.b, 0.30)
+        }
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: sidebar.width + 22
+            anchors.rightMargin: 16
+            spacing: 10
+
+            Rectangle {
+                width: 6
+                height: 6
+                radius: 3
+                Layout.alignment: Qt.AlignVCenter
+                color: pal.yellow
+                SequentialAnimation on opacity {
+                    running: win.cooldownActive
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 0.35; duration: 900; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 1.0; duration: 900; easing.type: Easing.InOutSine }
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                text: win.cooledAgent + qsTr(" is cooling down · ") + win.clockText(win.cooldownLeft)
+                      + qsTr(" left · ") + (win.rerouted
+                            ? qsTr("tier-1 now routes to ") + win.cooledReroute
+                            : qsTr("tier-1 runs are paused, not retried"))
+                color: pal.yellow
+                font.pixelSize: 11
+                elide: Text.ElideRight
+                textFormat: Text.PlainText
+            }
+
+            Rectangle {
+                visible: !win.rerouted
+                width: rerouteLabel.implicitWidth + 20
+                height: 24
+                radius: 12
+                color: rerouteArea.containsMouse ? Qt.rgba(pal.yellow.r, pal.yellow.g, pal.yellow.b, 0.18) : "transparent"
+                border.width: 1
+                border.color: Qt.rgba(pal.yellow.r, pal.yellow.g, pal.yellow.b, 0.4)
+
+                Text {
+                    id: rerouteLabel
+                    anchors.centerIn: parent
+                    text: qsTr("Reroute now")
+                    color: pal.yellow
+                    font.pixelSize: 10
+                }
+                MouseArea {
+                    id: rerouteArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        win.rerouted = true
+                        shellToast.show(qsTr("Fixes now route to ") + win.cooledReroute)
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 22
+                height: 22
+                radius: 11
+                color: stripArea.containsMouse ? Qt.rgba(pal.yellow.r, pal.yellow.g, pal.yellow.b, 0.18) : "transparent"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "✕"
+                    color: pal.yellow
+                    font.pixelSize: 10
+                }
+                MouseArea {
+                    id: stripArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: win.cooldownDismissed = true
+                }
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            z: -1
+            cursorShape: Qt.PointingHandCursor
+            onClicked: win.page = "models"
+        }
+    }
+
     // ---------------------------------------------------------------- sidebar
     Rectangle {
         id: sidebar
         width: 252
-        anchors.top: topBar.bottom
+        anchors.top: quotaStrip.bottom
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         color: pal.surface
@@ -443,11 +657,13 @@ ApplicationWindow {
                     required property string bot
                     required property string toneName
                     required property string kind
+                    required property int index
 
                     width: sessionList.width
                     height: 44
                     radius: 9
-                    color: sessionArea.containsMouse ? pal.raised : "transparent"
+                    color: win.currentSession === index ? pal.raised
+                           : sessionArea.containsMouse ? pal.raised : "transparent"
 
                     RowLayout {
                         anchors.fill: parent
@@ -499,10 +715,7 @@ ApplicationWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            win.chatTitle = title
-                            win.page = "chat"
-                        }
+                        onClicked: win.openSession(index)
                     }
                 }
             }
@@ -541,6 +754,92 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 height: 34
                 radius: 9
+                color: win.notifOpen ? pal.raised : notifArea.containsMouse ? pal.raised : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    spacing: 8
+                    NavIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        size: 16
+                        source: "qrc:/icons/nav/Bell.svg"
+                        color: pal.muted
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("Notifications")
+                        color: pal.text
+                        font.pixelSize: 13
+                        opacity: 0.85
+                    }
+                    Rectangle {
+                        visible: win.unreadCount > 0
+                        width: Math.max(18, unreadLabel.implicitWidth + 10)
+                        height: 18
+                        radius: 9
+                        color: pal.accent
+
+                        Text {
+                            id: unreadLabel
+                            anchors.centerIn: parent
+                            text: win.unreadCount
+                            color: pal.accentText
+                            font.pixelSize: 9
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                }
+                MouseArea {
+                    id: notifArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: win.notifOpen = !win.notifOpen
+                }
+            }
+
+            Item { Layout.preferredHeight: 2 }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 34
+                radius: 9
+                color: win.page === "ledger" ? pal.raised : ledgerArea.containsMouse ? pal.raised : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    spacing: 8
+                    NavIcon {
+                        Layout.alignment: Qt.AlignVCenter
+                        size: 16
+                        source: "qrc:/icons/nav/Notebook.svg"
+                        color: pal.muted
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("Ledger")
+                        color: pal.text
+                        font.pixelSize: 13
+                        opacity: 0.85
+                    }
+                }
+                MouseArea {
+                    id: ledgerArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: win.page = "ledger"
+                }
+            }
+
+            Item { Layout.preferredHeight: 2 }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 34
+                radius: 9
                 color: win.page === "settings" ? pal.raised : settingsArea.containsMouse ? pal.raised : "transparent"
 
                 RowLayout {
@@ -574,7 +873,7 @@ ApplicationWindow {
 
     // ------------------------------------------------------------- main panes
     Item {
-        anchors.top: topBar.bottom
+        anchors.top: quotaStrip.bottom
         anchors.bottom: parent.bottom
         anchors.left: sidebar.right
         anchors.right: parent.right
@@ -625,15 +924,40 @@ ApplicationWindow {
         }
 
         RunsPage {
+            id: runsPage
             anchors.fill: parent
             visible: win.page === "runs"
             opacity: visible ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
             colors: pal
+            onOpenRun: function (index, run) {
+                win.activeRunIndex = index
+                win.activeRun = run
+                win.page = "run"
+            }
+        }
+
+        RunDetailPage {
+            id: runPage
+            anchors.fill: parent
+            visible: win.page === "run"
+            opacity: visible ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+            colors: pal
+            run: win.activeRun
+            onBack: win.page = "runs"
+            onAbort: {
+                if (win.activeRunIndex >= 0) {
+                    runsPage.abortAt(win.activeRunIndex)
+                    win.activeRun = runsPage.runs[win.activeRunIndex]
+                }
+            }
         }
 
         ApprovalsPage {
+            id: approvalsPage
             anchors.fill: parent
             visible: win.page === "approvals"
             opacity: visible ? 1 : 0
@@ -661,6 +985,12 @@ ApplicationWindow {
             Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
             colors: pal
+            // "Ask why" on an idea opens the chat already asking about it.
+            onAskAbout: function (title) {
+                win.chatTitle = qsTr("Brief · ") + title
+                win.page = "chat"
+                win.send(qsTr("From this week's brief: why did the crew settle on ") + title + "?")
+            }
         }
 
         MemoryPage {
@@ -673,8 +1003,18 @@ ApplicationWindow {
         }
 
         ModelsPage {
+            id: modelsPage
             anchors.fill: parent
             visible: win.page === "models"
+            opacity: visible ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+            colors: pal
+        }
+
+        LedgerPage {
+            anchors.fill: parent
+            visible: win.page === "ledger"
             opacity: visible ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
@@ -699,6 +1039,7 @@ ApplicationWindow {
         }
 
         SettingsPage {
+            id: settingsPage
             anchors.fill: parent
             visible: win.page === "settings"
             opacity: visible ? 1 : 0
@@ -724,6 +1065,219 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+6"; onActivated: win.page = "brief" }
     Shortcut { sequence: "Ctrl+7"; onActivated: win.page = "memory" }
     Shortcut { sequence: "Ctrl+8"; onActivated: win.page = "models" }
+
+    // --------------------------------------------------- notifications panel
+    // A click-away layer, then the panel itself; both only exist while open.
+    Item {
+        anchors.fill: parent
+        z: 55
+        visible: win.notifOpen
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: win.notifOpen = false
+        }
+
+        Rectangle {
+            id: notifPanel
+            x: sidebar.width + 8
+            y: quotaStrip.y + quotaStrip.height + 6
+            width: 372
+            height: notifColumn.implicitHeight + 20
+            radius: 16
+            color: pal.background
+            border.width: 1
+            border.color: pal.border
+
+            MouseArea { anchors.fill: parent }
+
+            Column {
+                id: notifColumn
+                x: 10
+                y: 10
+                width: parent.width - 20
+                spacing: 2
+
+                Item {
+                    width: parent.width
+                    height: 34
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Notifications")
+                        color: pal.text
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        textFormat: Text.PlainText
+                    }
+
+                    Rectangle {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: markAll.implicitWidth + 16
+                        height: 24
+                        radius: 12
+                        color: markAllArea.containsMouse ? pal.raised : "transparent"
+
+                        Text {
+                            id: markAll
+                            anchors.centerIn: parent
+                            text: qsTr("Mark all read")
+                            color: pal.muted
+                            font.pixelSize: 10
+                        }
+                        MouseArea {
+                            id: markAllArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.markAllRead()
+                        }
+                    }
+                }
+
+                Repeater {
+                    model: win.notifications
+
+                    Item {
+                        required property var modelData
+                        width: notifColumn.width
+                        height: 62
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.topMargin: 1
+                            anchors.bottomMargin: 1
+                            radius: 10
+                            color: notifRowArea.containsMouse ? pal.surface : "transparent"
+                        }
+                        Rectangle {
+                            width: 6
+                            height: 6
+                            radius: 3
+                            x: 8
+                            y: 14
+                            color: pal[modelData.tone]
+                        }
+                        Text {
+                            x: 22
+                            y: 9
+                            width: parent.width - 70
+                            text: modelData.title
+                            color: pal.text
+                            font.pixelSize: 12
+                            font.weight: modelData.unread ? Font.DemiBold : Font.Normal
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                        }
+                        Text {
+                            x: 22
+                            y: 26
+                            width: parent.width - 70
+                            text: modelData.body
+                            color: pal.muted
+                            font.pixelSize: 10
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                        }
+                        Text {
+                            x: 22
+                            y: 42
+                            text: modelData.page === "runs" ? qsTr("Open runs") : qsTr("Open ") + modelData.page
+                            color: pal.muted
+                            font.pixelSize: 9
+                            opacity: 0.8
+                            textFormat: Text.PlainText
+                        }
+                        Text {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
+                            y: 9
+                            text: modelData.when
+                            color: pal.muted
+                            font.pixelSize: 9
+                            textFormat: Text.PlainText
+                        }
+                        Rectangle {
+                            visible: modelData.unread
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
+                            y: 26
+                            width: 5
+                            height: 5
+                            radius: 2.5
+                            color: pal.accent
+                        }
+                        MouseArea {
+                            id: notifRowArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.openNotification(modelData)
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: pal.border
+                }
+
+                Item {
+                    width: parent.width
+                    height: 34
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Notification settings")
+                        color: pal.muted
+                        font.pixelSize: 11
+                        textFormat: Text.PlainText
+                    }
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "→"
+                        color: pal.muted
+                        font.pixelSize: 11
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            win.notifOpen = false
+                            win.page = "settings"
+                            settingsPage.section = "notifications"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Toast {
+        id: shellToast
+        colors: pal
+    }
+
+    Timer {
+        id: cooldownTick
+        interval: 1000
+        repeat: true
+        running: win.cooldownLeft > 0
+        onTriggered: {
+            win.cooldownLeft = Math.max(0, win.cooldownLeft - 1)
+            if (win.cooldownLeft === 0 && !win.cooldownDismissed)
+                shellToast.show(qsTr("Codex is back · runs return to the normal order"))
+        }
+    }
 
     SetupWizard {
         anchors.fill: parent

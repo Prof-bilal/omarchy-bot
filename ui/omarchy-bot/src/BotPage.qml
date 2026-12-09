@@ -53,6 +53,40 @@ Item {
         return b.activity.split("\n")
     }
 
+    function botIndex() {
+        if (!bots)
+            return -1
+        for (var i = 0; i < bots.count; i++)
+            if (bots.get(i).botId === page.botId)
+                return i
+        return -1
+    }
+
+    // Pause and Run now write to the shared crew model, so the change is
+    // visible on the Crew card and in the sidebar as soon as you go back.
+    function togglePause() {
+        var i = botIndex()
+        if (i < 0)
+            return
+        var resuming = bots.get(i).state === "paused"
+        bots.setProperty(i, "state", resuming ? "idle" : "paused")
+        bots.setProperty(i, "detail", resuming ? qsTr("Resumed · waiting for a slot") : qsTr("Paused by you"))
+        bots.setProperty(i, "nextRun", resuming ? qsTr("on demand") : qsTr("on hold"))
+        toast.show(resuming ? qsTr("Bot resumed") : qsTr("Bot paused · nothing runs until you resume"))
+    }
+
+    function runNow() {
+        var i = botIndex()
+        if (i < 0)
+            return
+        bots.setProperty(i, "state", "working")
+        bots.setProperty(i, "detail", qsTr("Running your request now · worktree exp-46"))
+        bots.setProperty(i, "nextRun", qsTr("running now"))
+        bots.setProperty(i, "progress", 0.1)
+        bots.setProperty(i, "activity", qsTr("iter 1/5 · worktree exp-46\nverifier queued\nnothing merged"))
+        toast.show(qsTr("Run started · the verifier still has to agree"))
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -150,13 +184,14 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: qsTr("Pause")
+                            text: page.current() && page.current().state === "paused" ? qsTr("Resume") : qsTr("Pause")
                             color: page.colors.text
                             font.pixelSize: 12
                         }
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
+                            onClicked: page.togglePause()
                         }
                     }
                     Rectangle {
@@ -174,6 +209,7 @@ Item {
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
+                            onClicked: page.runNow()
                         }
                     }
                     Rectangle {
@@ -561,5 +597,10 @@ Item {
                 }
             }
         }
+    }
+
+    Toast {
+        id: toast
+        colors: page.colors
     }
 }

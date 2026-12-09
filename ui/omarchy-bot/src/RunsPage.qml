@@ -12,6 +12,12 @@ Item {
     property string filter: "All"
     property int selected: -1
     property string detailTab: "checks"
+    property bool newOpen: false
+    property string newTask: ""
+
+    // The detail rail only has room for the summary, so a run also opens as a
+    // full page with the whole log and diff.
+    signal openRun(int index, var run)
 
     readonly property var filters: ["All", "Running", "Verified", "Failed", "Aborted"]
 
@@ -90,6 +96,48 @@ Item {
         return out
     }
 
+    // The run does not exist until the core does; starting one here opens the
+    // same shape the loop will report: a bounded attempt with a queued verifier.
+    function startRun() {
+        var task = newTask.trim()
+        if (task.length === 0)
+            return
+
+        var run = {
+            bot: "Mechanic", kind: "mechanic", tone: "orange", task: task,
+            state: "running", iter: 1, maxIter: 5, passed: 0, total: 0, duration: "0s",
+            worktree: "exp-46", tier: qsTr("claude · tier 1"),
+            checks: [qsTr("verifier queued")],
+            log: qsTr("iter 1/5 · worktree exp-46\nverifier queued\nnothing merged")
+        }
+
+        runs = [run].concat(runs)
+        filter = "All"
+        selected = 0
+        newTask = ""
+        newOpen = false
+        toast.show(qsTr("Run started · 5 iterations at most, the verifier decides"))
+    }
+
+    function abortAt(index) {
+        if (index < 0 || index >= runs.length)
+            return
+
+        var copy = runs.slice()
+        var next = {}
+        for (var key in copy[index])
+            next[key] = copy[index][key]
+        next.state = "aborted"
+        next.log = next.log + qsTr("\nuser aborted\nworktree kept")
+        copy[index] = next
+        runs = copy
+        toast.show(qsTr("Run aborted · worktree kept, nothing merged"))
+    }
+
+    function abortSelected() {
+        page.abortAt(selected)
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -143,6 +191,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+                        onClicked: page.newOpen = true
                     }
                 }
             }
@@ -655,14 +704,46 @@ Item {
                         }
                     }
 
+                    // The rail is a summary; the full page is where the log
+                    // and diff get room. Abort stays here because it applies
+                    // to the run that is already in view.
                     Row {
+                        visible: page.selected >= 0
+                        spacing: 8
+
+                        Rectangle {
+                            width: 116
+                            height: 30
+                            radius: 15
+                            color: fullRunArea.containsMouse ? page.colors.raised : "transparent"
+                            border.width: 1
+                            border.color: page.colors.border
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTr("Open full run")
+                                color: page.colors.text
+                                font.pixelSize: 11
+                            }
+                            MouseArea {
+                                id: fullRunArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: page.openRun(page.selected, page.runs[page.selected])
+                            }
+                        }
+                    }
+
+                    Row {
+                        visible: page.selected >= 0 && page.runs[page.selected].state === "running"
                         spacing: 8
 
                         Rectangle {
                             width: 90
                             height: 30
                             radius: 15
-                            color: "transparent"
+                            color: abortArea.containsMouse ? Qt.rgba(page.colors.red.r, page.colors.red.g, page.colors.red.b, 0.12) : "transparent"
                             border.width: 1
                             border.color: page.colors.red
 
@@ -673,12 +754,111 @@ Item {
                                 font.pixelSize: 12
                             }
                             MouseArea {
+                                id: abortArea
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
+                                onClicked: page.abortSelected()
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // --------------------------------------------------------------- new run
+    Rectangle {
+        anchors.fill: parent
+        z: 50
+        visible: page.newOpen
+        color: Qt.rgba(0, 0, 0, 0.55)
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: page.newOpen = false
+        }
+
+        Rectangle {
+            width: 440
+            height: body.implicitHeight + 44
+            anchors.centerIn: parent
+            radius: 18
+            color: page.colors.background
+            border.width: 1
+            border.color: page.colors.border
+
+            MouseArea { anchors.fill: parent }
+
+            Column {
+                id: body
+                anchors.fill: parent
+                anchors.margins: 22
+                spacing: 12
+
+                Text {
+                    text: qsTr("New run")
+                    color: page.colors.text
+                    font.pixelSize: 16
+                    font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
+                }
+                Text {
+                    width: parent.width
+                    text: qsTr("Bounded: 5 iterations at most, its own worktree, and the verifier decides whether it counts.")
+                    color: page.colors.muted
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 38
+                    radius: 10
+                    color: page.colors.raised
+                    border.width: 1
+                    border.color: runTaskInput.activeFocus ? page.colors.accent : page.colors.border
+
+                    TextInput {
+                        id: runTaskInput
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        verticalAlignment: TextInput.AlignVCenter
+                        color: page.colors.text
+                        selectionColor: page.colors.accent
+                        selectedTextColor: page.colors.accentText
+                        font.pixelSize: 12
+                        clip: true
+                        selectByMouse: true
+                        focus: page.newOpen
+                        text: page.newTask
+                        onTextChanged: page.newTask = text
+                        onAccepted: page.startRun()
+                    }
+                    Text {
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: runTaskInput.text.length === 0
+                        text: qsTr("What should the crew do?")
+                        color: page.colors.muted
+                        font.pixelSize: 12
+                        textFormat: Text.PlainText
+                    }
+                }
+
+                Item {
+                    width: parent.width
+                    height: 30
+
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+
                         Rectangle {
-                            width: 118
+                            width: 76
                             height: 30
                             radius: 15
                             color: "transparent"
@@ -687,18 +867,43 @@ Item {
 
                             Text {
                                 anchors.centerIn: parent
-                                text: qsTr("Open worktree")
+                                text: qsTr("Cancel")
                                 color: page.colors.text
                                 font.pixelSize: 12
                             }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
+                                onClicked: page.newOpen = false
+                            }
+                        }
+
+                        Rectangle {
+                            width: 92
+                            height: 30
+                            radius: 15
+                            color: page.newTask.trim().length > 0 ? page.colors.accent : page.colors.raised
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTr("Start run")
+                                color: page.newTask.trim().length > 0 ? page.colors.accentText : page.colors.muted
+                                font.pixelSize: 12
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: page.startRun()
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    Toast {
+        id: toast
+        colors: page.colors
     }
 }

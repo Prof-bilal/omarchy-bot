@@ -13,6 +13,16 @@ Item {
     property var decided: ({})
     property int week: 49
     property bool weekOpen: false
+    property bool rerunning: false
+
+    signal askAbout(string title)
+
+    function rerunBrief() {
+        if (rerunning)
+            return
+        rerunning = true
+        rerunTimer.restart()
+    }
 
     readonly property var filters: ["All", "Verified", "Partial", "Killed", "New"]
 
@@ -160,7 +170,7 @@ Item {
                             font.pixelSize: 12
                         }
                         Text {
-                            text: "▾"
+                            text: "⌄"
                             color: page.colors.muted
                             font.pixelSize: 9
                         }
@@ -194,8 +204,8 @@ Item {
                             font.pixelSize: 12
                         }
                         Text {
-                            text: qsTr("Run brief now")
-                            color: page.colors.text
+                            text: page.rerunning ? qsTr("Running…") : qsTr("Run brief now")
+                            color: page.rerunning ? page.colors.muted : page.colors.text
                             font.pixelSize: 12
                         }
                     }
@@ -204,6 +214,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+                        onClicked: page.rerunBrief()
                     }
                 }
             }
@@ -423,11 +434,25 @@ Item {
                                     }
                                 }
 
-                                Text {
+                                Item {
+                                    width: askWhyText.implicitWidth
+                                    height: askWhyText.implicitHeight
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: qsTr("Ask why")
-                                    color: page.colors.muted
-                                    font.pixelSize: 11
+
+                                    Text {
+                                        id: askWhyText
+                                        anchors.fill: parent
+                                        text: qsTr("Ask why")
+                                        color: askWhyArea.containsMouse ? page.colors.text : page.colors.muted
+                                        font.pixelSize: 11
+                                    }
+                                    MouseArea {
+                                        id: askWhyArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: page.askAbout(modelData.title)
+                                    }
                                 }
                             }
                         }
@@ -630,5 +655,19 @@ Item {
                 }
             }
         }
+    }
+
+    Timer {
+        id: rerunTimer
+        interval: 1400
+        onTriggered: {
+            page.rerunning = false
+            toast.show(qsTr("Brief re-run queued · tier 1 first, then the verifier decides"))
+        }
+    }
+
+    Toast {
+        id: toast
+        colors: page.colors
     }
 }

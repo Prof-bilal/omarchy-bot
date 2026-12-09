@@ -16,9 +16,11 @@ Item {
     readonly property color tone: agent === "claude" ? colors.orange
                                 : agent === "codex" ? colors.green
                                 : agent === "opencode" ? colors.blue
+                                : agent === "gemini" ? colors.magenta
                                 : colors.muted
     readonly property real corner: agent === "codex" ? size * 0.26
                                   : agent === "opencode" ? size * 0.34
+                                  : agent === "gemini" ? size * 0.30
                                   : size * 0.46
     readonly property real eyeWidth: agent === "opencode" ? size * 0.15 : size * 0.11
     readonly property real eyeHeight: agent === "opencode" ? size * 0.07 : size * 0.15

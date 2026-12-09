@@ -12,6 +12,7 @@ Item {
     property var colors
     property var settings
     property string section: "general"
+    property bool resetOpen: false
 
     signal back()
     signal runSetup()
@@ -42,9 +43,9 @@ Item {
     ]
 
     property var shortcuts: [
-        { keys: "⌘ N", what: qsTr("New chat") },
-        { keys: "⌘ ,", what: qsTr("Settings") },
-        { keys: "⌘ 1 … 8", what: qsTr("Jump to a tab") },
+        { keys: "Ctrl N", what: qsTr("New chat") },
+        { keys: "Ctrl ,", what: qsTr("Settings") },
+        { keys: "Ctrl 1 … 8", what: qsTr("Jump to a tab") },
         { keys: "↩", what: qsTr("Send the message") },
         { keys: "⇧ ↩", what: qsTr("New line in the composer") },
         { keys: "esc", what: qsTr("Close a dialog or panel") }
@@ -244,19 +245,30 @@ Item {
 
                         Item {
                             width: parent.width
-                            height: 36
+                            height: 46
 
                             Text {
                                 anchors.left: parent.left
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: qsTr("Text size")
+                                y: 4
+                                text: qsTr("Chat text size")
                                 color: page.colors.text
                                 font.pixelSize: 13
+                            }
+                            Text {
+                                anchors.left: parent.left
+                                y: 22
+                                width: Math.max(0, parent.width - 210)
+                                text: qsTr("Zooms the conversation only · the dashboard keeps its layout")
+                                color: page.colors.muted
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                                textFormat: Text.PlainText
                             }
 
                             Row {
                                 anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.top: parent.top
+                                anchors.topMargin: 9
                                 spacing: 6
 
                                 Repeater {
@@ -646,16 +658,19 @@ Item {
                                 anchors.margins: 14
                                 spacing: 8
 
-                                Row {
+                                Item {
                                     width: parent.width
+                                    height: 16
+
                                     Text {
-                                        width: parent.width - 130
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: qsTr("$6.40 spent of $") + page.settings.monthlyBudget
                                         color: page.colors.text
                                         font.pixelSize: 12
                                     }
                                     Text {
                                         anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
                                         text: qsTr("resets 1 Jan")
                                         color: page.colors.muted
                                         font.pixelSize: 10
@@ -829,18 +844,21 @@ Item {
 
                         Item { width: parent.width; height: 16 }
 
+                        // Destructive at rest, not only on hover, and it asks.
                         Rectangle {
                             width: 150
                             height: 30
                             radius: 15
-                            color: resetArea.containsMouse ? page.colors.raised : "transparent"
+                            color: resetArea.containsMouse
+                                   ? Qt.rgba(page.colors.red.r, page.colors.red.g, page.colors.red.b, 0.10)
+                                   : "transparent"
                             border.width: 1
-                            border.color: resetArea.containsMouse ? page.colors.red : page.colors.border
+                            border.color: Qt.rgba(page.colors.red.r, page.colors.red.g, page.colors.red.b, 0.55)
 
                             Text {
                                 anchors.centerIn: parent
                                 text: qsTr("Reset to defaults")
-                                color: resetArea.containsMouse ? page.colors.red : page.colors.text
+                                color: page.colors.red
                                 font.pixelSize: 11
                             }
                             MouseArea {
@@ -848,7 +866,7 @@ Item {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: page.settings.resetToDefaults()
+                                onClicked: page.resetOpen = true
                             }
                         }
                     }
@@ -941,6 +959,117 @@ Item {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: page.runSetup()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ reset confirm
+    Rectangle {
+        anchors.fill: parent
+        z: 60
+        visible: page.resetOpen
+        color: Qt.rgba(0, 0, 0, 0.55)
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: page.resetOpen = false
+        }
+
+        Rectangle {
+            width: 430
+            height: resetBody.implicitHeight + 44
+            anchors.centerIn: parent
+            radius: 18
+            color: page.colors.background
+            border.width: 1
+            border.color: page.colors.border
+
+            MouseArea { anchors.fill: parent }
+
+            Column {
+                id: resetBody
+                anchors.fill: parent
+                anchors.margins: 22
+                spacing: 12
+
+                Text {
+                    width: parent.width
+                    text: qsTr("Reset every setting?")
+                    color: page.colors.text
+                    font.pixelSize: 16
+                    font.weight: Font.DemiBold
+                    textFormat: Text.PlainText
+                }
+                Text {
+                    width: parent.width
+                    text: qsTr("Appearance, notifications, budget, permissions and the selected agent go back to their defaults. Memory, the ledger and your worktrees are local files and are not touched.")
+                    color: page.colors.muted
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                }
+
+                Item {
+                    width: parent.width
+                    height: 34
+
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+
+                        Rectangle {
+                            width: resetCancel.implicitWidth + 26
+                            height: 32
+                            radius: 16
+                            color: "transparent"
+                            border.width: 1
+                            border.color: page.colors.border
+
+                            Text {
+                                id: resetCancel
+                                anchors.centerIn: parent
+                                text: qsTr("Cancel")
+                                color: page.colors.text
+                                font.pixelSize: 12
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: page.resetOpen = false
+                            }
+                        }
+
+                        Rectangle {
+                            width: resetConfirm.implicitWidth + 30
+                            height: 32
+                            radius: 16
+                            color: resetConfirmArea.containsMouse
+                                   ? Qt.rgba(page.colors.red.r, page.colors.red.g, page.colors.red.b, 0.14)
+                                   : "transparent"
+                            border.width: 1
+                            border.color: Qt.rgba(page.colors.red.r, page.colors.red.g, page.colors.red.b, 0.7)
+
+                            Text {
+                                id: resetConfirm
+                                anchors.centerIn: parent
+                                text: qsTr("Reset to defaults")
+                                color: page.colors.red
+                                font.pixelSize: 12
+                            }
+                            MouseArea {
+                                id: resetConfirmArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    page.settings.resetToDefaults()
+                                    page.resetOpen = false
+                                }
                             }
                         }
                     }

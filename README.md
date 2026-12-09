@@ -41,15 +41,22 @@ verification trail without reading log files.
 | --- | --- |
 | **Crew** | The bots on this machine, their role, status and current task. Filter by team, jump into a chat, hire a new bot. |
 | **Plugins** | Installed integrations with their settings, auth state and a confirm step before disconnecting one. |
-| **Runs** | Every bounded loop with its iteration counter and check count, plus in-place review of the verifier checks, the diff and each iteration side by side. |
+| **Runs** | Every bounded loop with its iteration counter and check count, plus a summary rail with the verifier checks, diff and iterations. |
+| **Run page** | One run, full width: the whole log, the worktree's diff, every check and every iteration, with `Copy log` and the abort control. |
 | **Approvals** | Anything that needs a human: outbound writes, money, destructive shell, publishing. |
 | **Pulse** | Live activity across the fleet — what started, what passed, what got blocked and why. |
 | **Brief** | A daily and weekly digest of what was done, with the archive of previous weeks. |
 | **Memory** | The notes and sessions behind the bots, searchable by text and filterable by theme. |
-| **Models** | Which agent backs which tier, quota state and fallback order. |
+| **Models** | Which agent backs which tier, quota state and fallback order. Each card opens a connect/repair drawer: live status, `Test connection`, and a sign-in command for an expired session. |
+| **Ledger** | The core's `.omarchy_bot/ledger.jsonl`, live: every run started, iteration verified, rate limit and machine alert, filterable, with the raw record on click and `Copy JSONL`. |
 | **Bot page** | One bot in depth: its plugin bindings, recent runs, memory and settings. |
 | **Chat** | Conversation with attachments, slash commands, streamed replies and the tool-call/run cards for anything it actually executed. |
 | **Settings** | Appearance, agents and models, permissions, notifications, budget and limits, shortcuts, data, and About — persisted to disk. |
+| **Notifications** | The inbox for what the settings above produce: failed verifiers, waiting approvals, cooldowns and finished briefs, with jump-to-screen and `Mark all read`. |
+
+While an agent is rate limited, a countdown strip sits under the top bar showing
+the cooldown window, the reroute and a dismiss control, so a `rate_limited`
+result is visible without opening Models.
 
 <p align="center">
   <img src="docs/images/runs.png" width="49%" alt="Runs with checks, diff and iterations">

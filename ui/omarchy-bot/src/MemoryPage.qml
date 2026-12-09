@@ -10,6 +10,7 @@ Item {
 
     property var colors
     property string query: ""
+    property bool forgetOpen: false
 
     readonly property var visibleEvents: filteredEvents()
 
@@ -26,6 +27,38 @@ Item {
                 out.push(e)
         }
         return out
+    }
+
+    // Export copies the whole memory record as JSON. Nothing is written to
+    // disk here — the file lives in the core, and the UI only has the view.
+    function exportMemory() {
+        clip.text = JSON.stringify({ themes: themes, sources: sources, events: events }, null, 2)
+        clip.selectAll()
+        clip.copy()
+        toast.show(qsTr("Memory copied as JSON · ") + events.length + qsTr(" events"))
+    }
+
+    function todayCount() {
+        var n = 0
+        for (var i = 0; i < events.length; i++)
+            if (events[i].day === qsTr("TODAY"))
+                n++
+        return n
+    }
+
+    function forgetToday() {
+        var kept = []
+        var removed = 0
+        for (var i = 0; i < events.length; i++) {
+            if (events[i].day === qsTr("TODAY"))
+                removed++
+            else
+                kept.push(events[i])
+        }
+        events = kept
+        forgetOpen = false
+        toast.show(removed === 1 ? qsTr("Forgot 1 event from today")
+                                 : qsTr("Forgot ") + removed + qsTr(" events from today"))
     }
 
     function visibleThemes() {
@@ -158,7 +191,7 @@ Item {
                             font.pixelSize: 12
                         }
                         Text {
-                            text: qsTr("Export")
+                            text: qsTr("Copy JSON")
                             color: page.colors.text
                             font.pixelSize: 12
                         }
@@ -168,6 +201,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+                        onClicked: page.exportMemory()
                     }
                 }
             }
@@ -429,14 +463,17 @@ Item {
                     width: parent.width
                     height: 30
                     radius: 15
-                    color: forgetArea.containsMouse ? page.colors.raised : "transparent"
+                    // Destructive at rest, so it does not read as a normal button.
+                    color: forgetArea.containsMouse
+                           ? Qt.rgba(page.colors.red.r, page.colors.red.g, page.colors.red.b, 0.10)
+                           : "transparent"
                     border.width: 1
-                    border.color: forgetArea.containsMouse ? page.colors.red : page.colors.border
+                    border.color: Qt.rgba(page.colors.red.r, page.colors.red.g, page.colors.red.b, 0.55)
 
                     Text {
                         anchors.centerIn: parent
                         text: qsTr("Forget the last 24 hours")
-                        color: forgetArea.containsMouse ? page.colors.red : page.colors.muted
+                        color: page.colors.red
                         font.pixelSize: 11
                     }
                     MouseArea {
@@ -444,9 +481,127 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
+                        onClicked: page.forgetOpen = true
                     }
                 }
             }
         }
+    }
+
+    // The clipboard is the only place the UI can put an export until the core
+    // owns the file; a hidden TextEdit is how QML reaches it.
+    TextEdit {
+        id: clip
+        visible: false
+        width: 1
+        height: 1
+    }
+
+    // --------------------------------------------------------------- forget
+    Rectangle {
+        anchors.fill: parent
+        z: 50
+        visible: page.forgetOpen
+        color: Qt.rgba(0, 0, 0, 0.55)
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: page.forgetOpen = false
+        }
+
+        Rectangle {
+            width: 420
+            height: forgetBody.implicitHeight + 44
+            anchors.centerIn: parent
+            radius: 18
+            color: page.colors.background
+            border.width: 1
+            border.color: page.colors.border
+
+            MouseArea { anchors.fill: parent }
+
+            Column {
+                id: forgetBody
+                anchors.fill: parent
+                anchors.margins: 22
+                spacing: 10
+
+                Text {
+                    width: parent.width
+                    text: qsTr("Forget the last 24 hours?")
+                    color: page.colors.text
+                    font.pixelSize: 16
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                }
+                Text {
+                    width: parent.width
+                    text: page.todayCount() === 1
+                          ? qsTr("1 event from today will be removed. Themes already written stay, and this cannot be undone.")
+                          : qsTr("%1 events from today will be removed. Themes already written stay, and this cannot be undone.").arg(page.todayCount())
+                    color: page.colors.muted
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                }
+
+                Item {
+                    width: parent.width
+                    height: 30
+
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+
+                        Rectangle {
+                            width: 76
+                            height: 30
+                            radius: 15
+                            color: "transparent"
+                            border.width: 1
+                            border.color: page.colors.border
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTr("Cancel")
+                                color: page.colors.text
+                                font.pixelSize: 12
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: page.forgetOpen = false
+                            }
+                        }
+
+                        Rectangle {
+                            width: 92
+                            height: 30
+                            radius: 15
+                            color: page.colors.red
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTr("Forget")
+                                color: page.colors.background
+                                font.pixelSize: 12
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: page.forgetToday()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Toast {
+        id: toast
+        colors: page.colors
     }
 }

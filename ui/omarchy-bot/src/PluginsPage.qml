@@ -238,6 +238,13 @@ Item {
         return p ? p.access : []
     }
 
+    // Reads are harmless, so they are green; anything that can change or send
+    // something is amber. A write permission is visible at a glance instead of
+    // hiding in a row of identical grey pills.
+    function accessColor(label) {
+        return label.indexOf("read ") === 0 ? colors.green : colors.yellow
+    }
+
     component CategoryChip: Rectangle {
         id: chip
         property string label: ""
@@ -526,11 +533,10 @@ Item {
 
         Rectangle {
             id: pluginCard
-            width: 500
-            height: page.step === "auth" ? (page.authMethod === "token" ? 466 : 420)
-                  : page.step === "confirm" ? 288
-                  : page.step === "connected" ? 462
-                  : 388
+            width: 512
+            // Height follows whichever step is showing, so a longer plugin or a
+            // token field can never push the footer out of the card.
+            height: shell.implicitHeight + 44
             anchors.centerIn: parent
             radius: 18
             color: page.colors.background
@@ -539,8 +545,19 @@ Item {
 
             MouseArea { anchors.fill: parent }
 
+            ParallelAnimation {
+                id: intro
+                NumberAnimation { target: pluginCard; property: "opacity"; from: 0; to: 1; duration: 140; easing.type: Easing.OutCubic }
+                NumberAnimation { target: pluginCard; property: "scale"; from: 0.97; to: 1; duration: 160; easing.type: Easing.OutCubic }
+            }
+            onVisibleChanged: if (visible)
+                intro.restart()
+
             Column {
-                anchors.fill: parent
+                id: shell
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
                 anchors.margins: 22
                 spacing: 14
 
@@ -620,119 +637,180 @@ Item {
 
                 Rectangle { width: parent.width; height: 1; color: page.colors.border }
 
+                // One slot for the active step. The steps are siblings instead of
+                // Column children so a hidden one costs no vertical space and the
+                // card shrinks to whatever is actually on screen.
+                Item {
+                    id: stepArea
+                    width: parent.width
+                    height: page.step === "auth" ? authStep.implicitHeight
+                          : page.step === "connecting" ? connectingStep.implicitHeight
+                          : page.step === "confirm" ? confirmStep.implicitHeight
+                          : detailStep.implicitHeight
+                            + (settingsStep.visible ? settingsStep.implicitHeight + 14 : 0)
+
                 // ---------------------------------------------------- detail
                 Column {
+                    id: detailStep
                     width: parent.width
-                    spacing: 12
+                    spacing: 14
                     visible: page.step === "detail" || page.step === "connected"
 
                     Text {
                         width: parent.width
                         text: page.pluginById(page.openId) ? page.pluginById(page.openId).blurb : ""
                         color: page.colors.text
-                        opacity: 0.85
+                        opacity: 0.82
                         font.pixelSize: 12
-                        lineHeight: 1.3
+                        lineHeight: 1.35
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
 
-                    Text {
-                        text: qsTr("WHAT BOTS CAN DO")
-                        color: page.colors.muted
-                        font.pixelSize: 10
-                        font.letterSpacing: 1
-                    }
                     Column {
                         width: parent.width
-                        spacing: 5
+                        spacing: 9
 
-                        Repeater {
-                            model: page.pluginById(page.openId) ? page.pluginById(page.openId).does : []
+                        Text {
+                            text: qsTr("WHAT BOTS CAN DO")
+                            color: page.colors.muted
+                            font.pixelSize: 10
+                            font.letterSpacing: 1.1
+                            textFormat: Text.PlainText
+                        }
+                        Column {
+                            width: parent.width
+                            spacing: 7
 
-                            Item {
-                                required property string modelData
-                                width: parent.width
-                                height: Math.max(16, doesText.implicitHeight)
+                            Repeater {
+                                model: page.pluginById(page.openId) ? page.pluginById(page.openId).does : []
 
-                                Text {
-                                    x: 0
-                                    y: 1
-                                    text: "·"
-                                    color: page.colors.muted
-                                    font.pixelSize: 12
-                                }
-                                Text {
-                                    id: doesText
-                                    x: 12
-                                    width: parent.width - 12
-                                    text: modelData
-                                    color: page.colors.text
-                                    opacity: 0.85
-                                    font.pixelSize: 12
-                                    wrapMode: Text.WordWrap
-                                    textFormat: Text.PlainText
+                                Item {
+                                    required property string modelData
+                                    width: parent.width
+                                    height: Math.max(17, doesText.implicitHeight)
+
+                                    Rectangle {
+                                        x: 3
+                                        y: 7
+                                        width: 4
+                                        height: 4
+                                        radius: 2
+                                        color: page.colors.muted
+                                        opacity: 0.75
+                                    }
+                                    Text {
+                                        id: doesText
+                                        x: 16
+                                        width: parent.width - 16
+                                        text: modelData
+                                        color: page.colors.text
+                                        opacity: 0.85
+                                        font.pixelSize: 12
+                                        lineHeight: 1.25
+                                        wrapMode: Text.WordWrap
+                                        textFormat: Text.PlainText
+                                    }
                                 }
                             }
                         }
                     }
 
-                    Text {
-                        text: qsTr("ACCESS")
-                        color: page.colors.muted
-                        font.pixelSize: 10
-                        font.letterSpacing: 1
-                    }
-                    Flow {
+                    Column {
                         width: parent.width
-                        spacing: 5
+                        spacing: 9
 
-                        Repeater {
-                            model: page.accessFor(page.openId)
+                        Text {
+                            text: qsTr("ACCESS")
+                            color: page.colors.muted
+                            font.pixelSize: 10
+                            font.letterSpacing: 1.1
+                            textFormat: Text.PlainText
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: 6
 
-                            Rectangle {
-                                required property string modelData
-                                width: accessText.implicitWidth + 14
-                                height: 20
-                                radius: 10
-                                color: "transparent"
-                                border.width: 1
-                                border.color: page.colors.border
+                            Repeater {
+                                model: page.accessFor(page.openId)
 
-                                Text {
-                                    id: accessText
-                                    anchors.centerIn: parent
-                                    text: modelData
-                                    color: page.colors.muted
-                                    font.pixelSize: 10
-                                    textFormat: Text.PlainText
+                                Rectangle {
+                                    required property string modelData
+                                    width: accessRow.implicitWidth + 20
+                                    height: 22
+                                    radius: 11
+                                    color: Qt.rgba(page.accessColor(modelData).r, page.accessColor(modelData).g,
+                                                   page.accessColor(modelData).b, 0.10)
+                                    border.width: 1
+                                    border.color: Qt.rgba(page.accessColor(modelData).r, page.accessColor(modelData).g,
+                                                          page.accessColor(modelData).b, 0.30)
+
+                                    Row {
+                                        id: accessRow
+                                        anchors.centerIn: parent
+                                        spacing: 6
+
+                                        Rectangle {
+                                            width: 5
+                                            height: 5
+                                            radius: 2.5
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            color: page.accessColor(modelData)
+                                        }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: modelData
+                                            color: page.colors.text
+                                            opacity: 0.78
+                                            font.pixelSize: 10
+                                            textFormat: Text.PlainText
+                                        }
+                                    }
                                 }
                             }
+                        }
+                        Text {
+                            width: parent.width
+                            text: qsTr("Green can only read. Amber can change or send something.")
+                            color: page.colors.muted
+                            font.pixelSize: 10
+                            opacity: 0.8
+                            wrapMode: Text.WordWrap
+                            textFormat: Text.PlainText
                         }
                     }
 
                     Rectangle {
                         width: parent.width
-                        height: 42
+                        height: 44
                         radius: 10
-                        color: page.colors.surface
+                        color: Qt.rgba(page.colors.yellow.r, page.colors.yellow.g, page.colors.yellow.b, 0.08)
                         border.width: 1
-                        border.color: page.colors.border
+                        border.color: Qt.rgba(page.colors.yellow.r, page.colors.yellow.g, page.colors.yellow.b, 0.26)
 
                         Rectangle {
-                            x: 12
+                            x: 13
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 6
-                            height: 6
-                            radius: 3
-                            color: page.colors.yellow
+                            width: 14
+                            height: 14
+                            radius: 7
+                            color: Qt.rgba(page.colors.yellow.r, page.colors.yellow.g, page.colors.yellow.b, 0.9)
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "!"
+                                color: page.colors.background
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
+                            }
                         }
                         Text {
-                            x: 26
-                            width: parent.width - 38
+                            x: 36
+                            width: parent.width - 48
                             anchors.verticalCenter: parent.verticalCenter
                             text: qsTr("Sending, publishing and spending always wait for your approval.")
-                            color: page.colors.muted
+                            color: page.colors.text
+                            opacity: 0.75
                             font.pixelSize: 11
                             wrapMode: Text.WordWrap
                             textFormat: Text.PlainText
@@ -742,6 +820,7 @@ Item {
 
                 // ------------------------------------------------------ auth
                 Column {
+                    id: authStep
                     width: parent.width
                     spacing: 12
                     visible: page.step === "auth"
@@ -867,6 +946,7 @@ Item {
 
                 // ------------------------------------------------ connecting
                 Column {
+                    id: connectingStep
                     width: parent.width
                     spacing: 12
                     visible: page.step === "connecting"
@@ -906,14 +986,20 @@ Item {
                     }
                 }
 
-                Item { width: 1; height: 2 }
-
                 // --------------------------------------------------- settings
                 Column {
+                    id: settingsStep
                     width: parent.width
+                    y: detailStep.y + detailStep.height + 14
                     spacing: 8
                     visible: page.step === "connected" && page.openId !== ""
                              && page.pluginById(page.openId).status === "connected"
+
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: page.colors.border
+                    }
 
                     Text {
                         text: qsTr("SETTINGS")
@@ -1002,6 +1088,7 @@ Item {
 
                 // ---------------------------------------------------- confirm
                 Column {
+                    id: confirmStep
                     width: parent.width
                     spacing: 14
                     visible: page.step === "confirm"
@@ -1051,32 +1138,91 @@ Item {
                         }
                     }
 
+                }
+
+                }
+
+                // ---------------------------------------------------- footer
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: page.colors.border
+                }
+
+                Item {
+                    width: parent.width
+                    height: 34
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: statusRow.implicitWidth + 20
+                        height: 24
+                        radius: 12
+                        color: page.colors.raised
+                        visible: page.step === "detail" || page.step === "connected"
+
+                        Row {
+                            id: statusRow
+                            anchors.centerIn: parent
+                            spacing: 6
+
+                            Rectangle {
+                                width: 6
+                                height: 6
+                                radius: 3
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: page.openId !== "" ? page.statusColor(page.pluginById(page.openId).status)
+                                                          : page.colors.muted
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: page.openId !== ""
+                                      ? page.statusLabel(page.pluginById(page.openId).status)
+                                        + (page.pluginById(page.openId).account.length > 0
+                                           ? " · " + page.pluginById(page.openId).account : "")
+                                      : ""
+                                color: page.colors.text
+                                opacity: 0.7
+                                font.pixelSize: 10
+                                textFormat: Text.PlainText
+                            }
+                        }
+                    }
+
                     Row {
                         anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
 
+                        // Confirm keeps its actions in the footer like every
+                        // other step, so the card never ends on empty space.
                         Rectangle {
-                            width: cancelText.implicitWidth + 26
+                            visible: page.step === "confirm"
+                            width: keepText.implicitWidth + 26
                             height: 34
                             radius: 17
-                            color: "transparent"
+                            color: keepArea.containsMouse ? page.colors.raised : "transparent"
                             border.width: 1
                             border.color: page.colors.border
 
                             Text {
-                                id: cancelText
+                                id: keepText
                                 anchors.centerIn: parent
                                 text: qsTr("Keep it")
                                 color: page.colors.text
                                 font.pixelSize: 12
                             }
                             MouseArea {
+                                id: keepArea
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: page.step = "connected"
                             }
                         }
                         Rectangle {
+                            visible: page.step === "confirm"
                             width: confirmText.implicitWidth + 28
                             height: 34
                             radius: 17
@@ -1098,44 +1244,6 @@ Item {
                                 }
                             }
                         }
-                    }
-                }
-
-                // ---------------------------------------------------- footer
-                Item {
-                    width: parent.width
-                    height: 34
-
-                    Row {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 6
-                        visible: page.step === "detail" || page.step === "connected"
-
-                        Rectangle {
-                            width: 6
-                            height: 6
-                            radius: 3
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: page.openId !== "" ? page.statusColor(page.pluginById(page.openId).status)
-                                                      : page.colors.muted
-                        }
-                        Text {
-                            text: page.openId !== ""
-                                  ? page.statusLabel(page.pluginById(page.openId).status)
-                                    + (page.pluginById(page.openId).account.length > 0
-                                       ? " · " + page.pluginById(page.openId).account : "")
-                                  : ""
-                            color: page.colors.muted
-                            font.pixelSize: 11
-                            textFormat: Text.PlainText
-                        }
-                    }
-
-                    Row {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 8
 
                         Rectangle {
                             visible: page.step === "auth"
