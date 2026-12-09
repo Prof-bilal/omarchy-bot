@@ -141,7 +141,7 @@ Item {
             anchors.centerIn: parent
             text: qsTr("TIER ") + parent.tier
             color: parent.tier === 1 ? colors.muted : colors.yellow
-            font.pixelSize: 9
+            font.pixelSize: Math.round(9 * appSettings.fontScale)
             font.letterSpacing: 0.8
             textFormat: Text.PlainText
         }
@@ -176,7 +176,7 @@ Item {
                                                                   : qsTr(" need you · open a card to sign in or test"))
                                    : qsTr("your CLI sessions, no raw API keys"))
                         color: page.needsAttention > 0 && !page.detecting ? page.colors.yellow : page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -197,12 +197,12 @@ Item {
                         Text {
                             text: "↻"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         Text {
                             text: page.detecting ? qsTr("Detecting…") : qsTr("Detect again")
                             color: page.detecting ? page.colors.muted : page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -287,7 +287,7 @@ Item {
                                 width: parent.width - 120
                                 text: modelData.name
                                 color: page.colors.text
-                                font.pixelSize: 13
+                                font.pixelSize: Math.round(13 * appSettings.fontScale)
                                 font.weight: Font.DemiBold
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
@@ -298,7 +298,7 @@ Item {
                                 width: parent.width - 120
                                 text: modelData.cmd + " · v" + modelData.version
                                 color: page.colors.muted
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -318,7 +318,7 @@ Item {
                                 y: 56
                                 text: modelData.model
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 opacity: 0.9
                                 textFormat: Text.PlainText
                             }
@@ -340,7 +340,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: page.stateText(modelData.state)
                                     color: modelData.state === "ok" ? page.colors.muted : page.stateTone(modelData.state)
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -351,7 +351,7 @@ Item {
                                 y: 84
                                 text: qsTr("QUOTA")
                                 color: page.colors.muted
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 font.letterSpacing: 0.8
                                 textFormat: Text.PlainText
                             }
@@ -361,7 +361,7 @@ Item {
                                 y: 82
                                 text: Math.round(modelData.used * 100) + "%"
                                 color: page.hot(modelData.used) ? page.colors.yellow : page.colors.text
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 font.weight: Font.DemiBold
                                 textFormat: Text.PlainText
                             }
@@ -388,7 +388,7 @@ Item {
                                 width: parent.width - 28
                                 text: modelData.limit
                                 color: page.hot(modelData.used) ? page.colors.yellow : page.colors.muted
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -406,7 +406,7 @@ Item {
                                 y: 143
                                 text: modelData.runs + qsTr(" runs this week")
                                 color: page.colors.muted
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
 
@@ -421,14 +421,14 @@ Item {
                                     text: modelData.state === "expired" ? qsTr("Sign in")
                                           : modelData.state === "cooldown" ? qsTr("Details") : qsTr("Test")
                                     color: cardArea.containsMouse ? page.colors.text : page.colors.muted
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: "›"
                                     color: cardArea.containsMouse ? page.colors.text : page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                             }
                         }
@@ -464,7 +464,7 @@ Item {
                             width: routingCard.taskWidth
                             text: qsTr("TASK")
                             color: page.colors.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                             font.letterSpacing: 1
                             textFormat: Text.PlainText
                         }
@@ -472,7 +472,7 @@ Item {
                             width: routingCard.taskWidth
                             text: qsTr("TIER 1 · FREE")
                             color: page.colors.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                             font.letterSpacing: 1
                             textFormat: Text.PlainText
                         }
@@ -484,7 +484,7 @@ Item {
                             width: routingCard.tierWidth
                             text: qsTr("TIER 2 · AFTER ESCALATION")
                             color: page.colors.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                             font.letterSpacing: 1
                             textFormat: Text.PlainText
                         }
@@ -517,7 +517,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.task
                                     color: page.colors.text
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
                                 }
@@ -527,7 +527,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.tier1
                                     color: page.colors.muted
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
                                 }
@@ -537,7 +537,7 @@ Item {
                                     text: "→"
                                     color: page.colors.muted
                                     opacity: 0.55
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                                 Text {
@@ -547,7 +547,7 @@ Item {
                                     text: modelData.tier2
                                     color: page.colors.text
                                     opacity: 0.72
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
                                 }
@@ -575,7 +575,7 @@ Item {
                         y: 16
                         text: qsTr("Escalate to tier 2 after")
                         color: page.colors.text
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
 
@@ -600,7 +600,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData
                                     color: page.escalation === modelData ? page.colors.accentText : page.colors.muted
-                                    font.pixelSize: 12
+                                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -614,7 +614,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: qsTr("failed tier-1 attempts, or when the verifier sees partial progress")
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                     }
@@ -693,7 +693,7 @@ Item {
                         Text {
                             text: page.openAgentData ? page.openAgentData.name : ""
                             color: page.colors.text
-                            font.pixelSize: 15
+                            font.pixelSize: Math.round(15 * appSettings.fontScale)
                             font.weight: Font.DemiBold
                             textFormat: Text.PlainText
                         }
@@ -702,7 +702,7 @@ Item {
                                   ? page.openAgentData.cmd + " · v" + page.openAgentData.version
                                   : ""
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                     }
@@ -718,7 +718,7 @@ Item {
                             anchors.centerIn: parent
                             text: "✕"
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: closeAgentArea
@@ -770,7 +770,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: page.openAgentData ? page.stateText(page.openAgentData.state) : ""
                                 color: page.openAgentData ? page.stateTone(page.openAgentData.state) : page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 font.weight: Font.DemiBold
                                 textFormat: Text.PlainText
                             }
@@ -785,7 +785,7 @@ Item {
                                     : qsTr("Session valid · the adapter gets its answer from your existing CLI login.")
                             color: page.colors.text
                             opacity: 0.8
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                             textFormat: Text.PlainText
                         }
@@ -822,7 +822,7 @@ Item {
                     Text {
                         text: page.openAgentData ? Math.round(page.openAgentData.used * 100) + "%" : ""
                         color: page.colors.text
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -833,7 +833,7 @@ Item {
                     Layout.fillWidth: true
                     text: page.openAgentData ? page.openAgentData.limit : ""
                     color: page.colors.muted
-                    font.pixelSize: 10
+                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                 }
@@ -864,7 +864,7 @@ Item {
                             anchors.centerIn: parent
                             text: page.testState === "testing" ? qsTr("Testing…") : qsTr("Test connection")
                             color: page.colors.text
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: testArea
@@ -887,7 +887,7 @@ Item {
                             text: page.openAgentData && page.openAgentData.state === "expired"
                                   ? qsTr("Sign in again") : qsTr("Sign in")
                             color: page.colors.accentText
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -910,7 +910,7 @@ Item {
                           : qsTr("✕ ") + (page.openAgentData ? page.openAgentData.cmd : "")
                             + qsTr(" exited 1 · no session · sign in to repair")
                     color: page.testState === "ok" ? page.colors.green : page.colors.red
-                    font.pixelSize: 10
+                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
                 }
@@ -935,7 +935,7 @@ Item {
                             width: parent.width
                             text: qsTr("Run this in your terminal — it opens the provider's own login, so nothing is stored here:")
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                             textFormat: Text.PlainText
                         }
@@ -943,7 +943,7 @@ Item {
                             text: "$ " + page.signInCommand(page.openAgent)
                             color: page.colors.text
                             font.family: "monospace"
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                         Row {
@@ -960,7 +960,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: qsTr("I ran it")
                                     color: page.colors.accentText
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -982,7 +982,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: qsTr("Copy command")
                                     color: page.colors.text
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -1005,7 +1005,7 @@ Item {
                     Layout.fillWidth: true
                     text: qsTr("Reads your existing CLI session. No raw API key is pasted into this app.")
                     color: page.colors.muted
-                    font.pixelSize: 9
+                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
                 }

@@ -112,7 +112,7 @@ Item {
                         anchors.centerIn: parent
                         text: "←"
                         color: page.colors.muted
-                        font.pixelSize: 14
+                        font.pixelSize: Math.round(14 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: backArea
@@ -138,7 +138,7 @@ Item {
                     Text {
                         text: page.current() ? page.current().name : qsTr("Bot")
                         color: page.colors.text
-                        font.pixelSize: 18
+                        font.pixelSize: Math.round(18 * appSettings.fontScale)
                         font.weight: Font.DemiBold
                         textFormat: Text.PlainText
                     }
@@ -146,7 +146,7 @@ Item {
                         text: page.current()
                               ? page.current().role + " · " + page.current().dept : ""
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                     Row {
@@ -161,12 +161,12 @@ Item {
                         Text {
                             text: page.current() ? page.stateLabel(page.current().state) : ""
                             color: page.current() ? page.stateColor(page.current().state) : page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                         Text {
                             text: page.current() ? " · next run " + page.current().nextRun : ""
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                     }
                 }
@@ -186,7 +186,7 @@ Item {
                             anchors.centerIn: parent
                             text: page.current() && page.current().state === "paused" ? qsTr("Resume") : qsTr("Pause")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -204,7 +204,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTr("Run now")
                             color: page.colors.accentText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -224,7 +224,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTr("Ask this bot")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -266,7 +266,7 @@ Item {
                         anchors.centerIn: parent
                         text: modelData.label
                         color: page.tab === modelData.id ? page.colors.text : page.colors.muted
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                     }
                     Rectangle {
                         anchors.bottom: parent.bottom
@@ -360,7 +360,7 @@ Item {
                                             text: modelData
                                             color: page.colors.text
                                             opacity: 0.8
-                                            font.pixelSize: 11
+                                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                                             textFormat: Text.PlainText
                                         }
                                     }
@@ -385,7 +385,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: page.current() ? page.current().nextRun : ""
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             Text {
                                 anchors.right: parent.right
@@ -393,7 +393,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: qsTr("Edit")
                                 color: page.colors.accent
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                             }
                         }
                     }
@@ -427,7 +427,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: modelData
                                         color: page.colors.muted
-                                        font.pixelSize: 10
+                                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     }
                                 }
                             }
@@ -451,7 +451,7 @@ Item {
                                 text: page.current() ? page.current().detail : ""
                                 color: page.colors.text
                                 opacity: 0.85
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 wrapMode: Text.WordWrap
                                 textFormat: Text.PlainText
                             }
@@ -482,7 +482,7 @@ Item {
                                     width: parent.width - 80
                                     text: modelData.task
                                     color: page.colors.text
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     elide: Text.ElideRight
                                 }
                                 Text {
@@ -491,7 +491,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.state + " · " + modelData.time
                                     color: modelData.state === "verified" ? page.colors.green : page.colors.red
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 }
                             }
                         }
@@ -528,7 +528,7 @@ Item {
                                 width: parent.width - 120
                                 text: modelData.task
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 elide: Text.ElideRight
                             }
                             Text {
@@ -538,7 +538,7 @@ Item {
                                 color: modelData.state === "verified" ? page.colors.green
                                      : modelData.state === "running" ? page.colors.blue
                                      : page.colors.red
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                             }
                             Text {
                                 anchors.right: parent.right
@@ -546,7 +546,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: modelData.time
                                 color: page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                             }
                         }
                     }
@@ -582,7 +582,7 @@ Item {
                                 width: parent.width - 120
                                 text: modelData.title
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 elide: Text.ElideRight
                             }
                             Text {
@@ -590,7 +590,7 @@ Item {
                                 y: 30
                                 text: modelData.source + " · " + modelData.time
                                 color: page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                             }
                         }
                     }

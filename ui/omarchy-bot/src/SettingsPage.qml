@@ -89,7 +89,7 @@ Item {
                         anchors.centerIn: parent
                         text: "←"
                         color: page.colors.muted
-                        font.pixelSize: 14
+                        font.pixelSize: Math.round(14 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: backArea
@@ -106,13 +106,13 @@ Item {
                     Text {
                         text: qsTr("Settings")
                         color: page.colors.text
-                        font.pixelSize: 15
+                        font.pixelSize: Math.round(15 * appSettings.fontScale)
                         font.weight: Font.DemiBold
                     }
                     Text {
                         text: qsTr("Saved to ~/.config/omarchy-bot/settings.json")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -130,7 +130,7 @@ Item {
                         anchors.centerIn: parent
                         text: qsTr("Run setup again")
                         color: page.colors.text
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: setupArea
@@ -190,7 +190,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.label
                             color: page.section === modelData.key ? page.colors.text : page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                         MouseArea {
@@ -250,17 +250,17 @@ Item {
                             Text {
                                 anchors.left: parent.left
                                 y: 4
-                                text: qsTr("Chat text size")
+                                text: qsTr("Text size")
                                 color: page.colors.text
-                                font.pixelSize: 13
+                                font.pixelSize: Math.round(13 * appSettings.fontScale)
                             }
                             Text {
                                 anchors.left: parent.left
                                 y: 22
                                 width: Math.max(0, parent.width - 210)
-                                text: qsTr("Zooms the conversation only · the dashboard keeps its layout")
+                                text: qsTr("Scales text across the dashboard · keeps row heights")
                                 color: page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -287,7 +287,7 @@ Item {
                                             anchors.centerIn: parent
                                             text: Math.round(modelData * 100) + "%"
                                             color: Math.abs(page.settings.fontScale - modelData) < 0.01 ? page.colors.accentText : page.colors.muted
-                                            font.pixelSize: 11
+                                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                                         }
                                         MouseArea {
                                             anchors.fill: parent
@@ -354,13 +354,13 @@ Item {
                                         Text {
                                             text: modelData.label
                                             color: page.colors.text
-                                            font.pixelSize: 12
+                                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                                             font.weight: Font.DemiBold
                                         }
                                         Text {
                                             text: modelData.cmd + " · v" + modelData.ver
                                             color: page.colors.muted
-                                            font.pixelSize: 10
+                                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                                         }
                                     }
 
@@ -374,7 +374,7 @@ Item {
                                             anchors.verticalCenter: parent.verticalCenter
                                             text: modelData.tier
                                             color: page.colors.muted
-                                            font.pixelSize: 10
+                                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                                         }
                                         Rectangle {
                                             width: 16
@@ -390,7 +390,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: "✓"
                                                 color: page.colors.accentText
-                                                font.pixelSize: 9
+                                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                             }
                                         }
                                     }
@@ -432,7 +432,7 @@ Item {
                             width: parent.width
                             text: qsTr("Escalation and quota routing live in Models — this only picks the default the composer starts with.")
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                         }
                     }
@@ -494,13 +494,13 @@ Item {
                                         Text {
                                             text: "·"
                                             color: page.colors.muted
-                                            font.pixelSize: 11
+                                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                                         }
                                         Text {
                                             width: parent.width - 16
                                             text: modelData
                                             color: page.colors.muted
-                                            font.pixelSize: 11
+                                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                                             wrapMode: Text.WordWrap
                                             textFormat: Text.PlainText
                                         }
@@ -534,12 +534,12 @@ Item {
                                         Text {
                                             text: modelData.name
                                             color: page.colors.text
-                                            font.pixelSize: 11
+                                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                                         }
                                         Text {
                                             text: modelData.detail
                                             color: page.colors.muted
-                                            font.pixelSize: 9
+                                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                                         }
                                     }
                                     Text {
@@ -548,7 +548,7 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: qsTr("connected")
                                         color: page.colors.green
-                                        font.pixelSize: 10
+                                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     }
                                 }
                             }
@@ -567,7 +567,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: qsTr("Manage plugins")
                                     color: page.colors.text
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 }
                                 MouseArea {
                                     id: openPluginsArea
@@ -624,13 +624,13 @@ Item {
                                 Text {
                                     text: qsTr("Badges on approvals")
                                     color: page.colors.text
-                                    font.pixelSize: 12
+                                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 }
                                 Text {
                                     width: parent.width
                                     text: qsTr("The Approvals tab always shows the count, whatever the notifications say.")
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     wrapMode: Text.WordWrap
                                 }
                             }
@@ -666,14 +666,14 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: qsTr("$6.40 spent of $") + page.settings.monthlyBudget
                                         color: page.colors.text
-                                        font.pixelSize: 12
+                                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                                     }
                                     Text {
                                         anchors.right: parent.right
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: qsTr("resets 1 Jan")
                                         color: page.colors.muted
-                                        font.pixelSize: 10
+                                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     }
                                 }
 
@@ -697,7 +697,7 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: qsTr("Cap")
                                         color: page.colors.muted
-                                        font.pixelSize: 10
+                                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     }
                                     Repeater {
                                         model: [10, 20, 50, 100]
@@ -715,7 +715,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: "$" + modelData
                                                 color: page.settings.monthlyBudget === modelData ? page.colors.accentText : page.colors.muted
-                                                font.pixelSize: 10
+                                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                             }
                                             MouseArea {
                                                 anchors.fill: parent
@@ -754,7 +754,7 @@ Item {
                             width: parent.width
                             text: qsTr("Tier 1: 34 runs · 0 spent\nTier 2: 12 runs · $6.40 spent\nCooldowns: codex until 14:20")
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             lineHeight: 1.5
                             textFormat: Text.PlainText
                         }
@@ -792,7 +792,7 @@ Item {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: modelData.what
                                         color: page.colors.text
-                                        font.pixelSize: 12
+                                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                                         textFormat: Text.PlainText
                                     }
                                     Rectangle {
@@ -810,7 +810,7 @@ Item {
                                             anchors.centerIn: parent
                                             text: modelData.keys
                                             color: page.colors.muted
-                                            font.pixelSize: 10
+                                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                                         }
                                     }
                                 }
@@ -838,7 +838,7 @@ Item {
                             width: parent.width
                             text: qsTr("Memory and the ledger are local files. Nothing is uploaded; plugins only read what you connected.")
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                         }
 
@@ -859,7 +859,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Reset to defaults")
                                 color: page.colors.red
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: resetArea
@@ -899,14 +899,14 @@ Item {
                                     width: parent.width
                                     text: qsTr("This is the mark, live.")
                                     color: page.colors.text
-                                    font.pixelSize: 12
+                                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                                 Text {
                                     width: parent.width
                                     text: qsTr("It breathes from a squircle into an arch, blinks, glances around and hops. Dock and launcher icons are still images, so this is where it moves.")
                                     color: page.colors.muted
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     wrapMode: Text.WordWrap
                                     textFormat: Text.PlainText
                                 }
@@ -919,7 +919,7 @@ Item {
                             width: parent.width
                             text: qsTr("Version 0.1.0 · dashboard only, the CLI lands in Step 1")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                         Item { width: parent.width; height: 6 }
@@ -927,7 +927,7 @@ Item {
                             width: parent.width
                             text: qsTr("Theme: ") + (theme.light ? qsTr("light") : qsTr("dark"))
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                         Item { width: parent.width; height: 16 }
@@ -935,7 +935,7 @@ Item {
                             width: parent.width
                             text: qsTr("Subscription-first: the crew runs on your signed-in CLIs, never on raw API keys.")
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                         }
 
@@ -953,7 +953,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Run setup again")
                                 color: page.colors.text
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -1000,7 +1000,7 @@ Item {
                     width: parent.width
                     text: qsTr("Reset every setting?")
                     color: page.colors.text
-                    font.pixelSize: 16
+                    font.pixelSize: Math.round(16 * appSettings.fontScale)
                     font.weight: Font.DemiBold
                     textFormat: Text.PlainText
                 }
@@ -1008,7 +1008,7 @@ Item {
                     width: parent.width
                     text: qsTr("Appearance, notifications, budget, permissions and the selected agent go back to their defaults. Memory, the ledger and your worktrees are local files and are not touched.")
                     color: page.colors.muted
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
                 }
@@ -1035,7 +1035,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Cancel")
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -1059,7 +1059,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Reset to defaults")
                                 color: page.colors.red
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: resetConfirmArea
@@ -1085,7 +1085,7 @@ Item {
         bottomPadding: 10
         text: ""
         color: page.colors.muted
-        font.pixelSize: 10
+        font.pixelSize: Math.round(10 * appSettings.fontScale)
         font.letterSpacing: 1.1
         textFormat: Text.PlainText
     }
@@ -1106,7 +1106,7 @@ Item {
             anchors.centerIn: parent
             text: parent.label
             color: parent.selected ? page.colors.text : page.colors.muted
-            font.pixelSize: 11
+            font.pixelSize: Math.round(11 * appSettings.fontScale)
         }
         MouseArea {
             anchors.fill: parent
@@ -1131,7 +1131,7 @@ Item {
             width: parent.width - 60
             text: parent.label
             color: page.colors.text
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * appSettings.fontScale)
             elide: Text.ElideRight
             textFormat: Text.PlainText
         }
@@ -1141,7 +1141,7 @@ Item {
             width: parent.width - 60
             text: parent.hint
             color: page.colors.muted
-            font.pixelSize: 10
+            font.pixelSize: Math.round(10 * appSettings.fontScale)
             elide: Text.ElideRight
             textFormat: Text.PlainText
         }
@@ -1191,7 +1191,7 @@ Item {
             width: parent.width - 160
             text: parent.label
             color: page.colors.text
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * appSettings.fontScale)
             elide: Text.ElideRight
             textFormat: Text.PlainText
         }
@@ -1201,7 +1201,7 @@ Item {
             width: parent.width - 160
             text: parent.hint
             color: page.colors.muted
-            font.pixelSize: 10
+            font.pixelSize: Math.round(10 * appSettings.fontScale)
             elide: Text.ElideRight
             textFormat: Text.PlainText
         }
@@ -1222,7 +1222,7 @@ Item {
                     anchors.centerIn: parent
                     text: "−"
                     color: page.colors.muted
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -1237,7 +1237,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 text: parent.parent.value
                 color: page.colors.text
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * appSettings.fontScale)
             }
 
             Rectangle {
@@ -1251,7 +1251,7 @@ Item {
                     anchors.centerIn: parent
                     text: "＋"
                     color: page.colors.muted
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -1274,7 +1274,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: parent.label
             color: page.colors.muted
-            font.pixelSize: 11
+            font.pixelSize: Math.round(11 * appSettings.fontScale)
             width: 90
         }
         Text {
@@ -1286,7 +1286,7 @@ Item {
             color: page.colors.text
             opacity: 0.85
             font.family: "monospace"
-            font.pixelSize: 10
+            font.pixelSize: Math.round(10 * appSettings.fontScale)
             elide: Text.ElideRight
             textFormat: Text.PlainText
         }

@@ -30,6 +30,15 @@ Item {
         { cmd: "/clear", hint: qsTr("Start a new chat"), instant: true }
     ]
 
+    // Empty-state starters: the labels are short, the prompts are what lands
+    // in the composer, so a click teaches the syntax instead of guessing.
+    property var suggestions: [
+        { label: qsTr("Fix a failing test"), prompt: qsTr("Fix the failing test in web-app") },
+        { label: qsTr("Did the last run verify?"), prompt: qsTr("Did the last run pass its verifier?") },
+        { label: qsTr("What needs approval?"), prompt: qsTr("What needs my approval right now?") },
+        { label: qsTr("Why did a run stop?"), prompt: qsTr("Why did Mechanic stop at iteration 3?") }
+    ]
+
     property var attachable: [
         { name: "run.log", size: "12 KB" },
         { name: "test_order_total.py", size: "3 KB" },
@@ -95,7 +104,7 @@ Item {
                         width: parent.width
                         text: page.title
                         color: page.colors.text
-                        font.pixelSize: 15
+                        font.pixelSize: Math.round(15 * appSettings.fontScale)
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -104,7 +113,7 @@ Item {
                         width: parent.width
                         text: qsTr("Bounded, verified, isolated — nothing touches the live tree")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
                     }
@@ -134,13 +143,13 @@ Item {
                         Text {
                             text: page.settings.agent + " · " + page.settings.model
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                         Text {
                             text: "⌄"
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -163,7 +172,7 @@ Item {
                         anchors.centerIn: parent
                         text: "⚙"
                         color: page.colors.muted
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: gearArea
@@ -237,7 +246,7 @@ Item {
                     anchors.centerIn: parent
                     text: "↓"
                     color: page.colors.text
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -258,7 +267,7 @@ Item {
                     text: qsTr("Ask for a fix, a test run, or a diagnosis")
                     color: page.colors.text
                     opacity: 0.9
-                    font.pixelSize: 16
+                    font.pixelSize: Math.round(16 * appSettings.fontScale)
                     textFormat: Text.PlainText
                 }
                 Text {
@@ -266,9 +275,35 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: qsTr("Everything runs in a git worktree and comes back verified.")
                     color: page.colors.muted
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
+                }
+
+                Item {
+                    width: parent.width
+                    height: suggestionGrid.height
+
+                    Grid {
+                        id: suggestionGrid
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        columns: 2
+                        spacing: 6
+
+                        Repeater {
+                            model: page.suggestions
+
+                            Chip {
+                                required property var modelData
+                                colors: page.colors
+                                label: modelData.label
+                                onTapped: {
+                                    input.text = modelData.prompt
+                                    input.forceActiveFocus()
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -334,14 +369,14 @@ Item {
                                     text: modelData
                                     color: page.colors.text
                                     opacity: 0.8
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: "✕"
                                     color: page.colors.muted
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
@@ -376,7 +411,10 @@ Item {
                     TextEdit {
                         id: input
                         width: parent.width
-                        height: parent.height
+                        // Hug the text and sit centred in the field, so one
+                        // line is on the buttons' axis at any text size.
+                        height: Math.min(Math.max(input.contentHeight, Math.ceil(page.bodySize * 1.2)), 120)
+                        anchors.verticalCenter: parent.verticalCenter
                         color: page.colors.text
                         selectionColor: page.colors.accent
                         selectedTextColor: page.colors.accentText
@@ -440,7 +478,7 @@ Item {
                             text: "\u{F036C}"
                             color: page.colors.muted
                             font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 15
+                            font.pixelSize: Math.round(15 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: micArea
@@ -466,7 +504,7 @@ Item {
                             anchors.centerIn: parent
                             text: page.typing ? "\u25A0" : "\u2191"
                             color: page.typing ? page.colors.muted : page.colors.accentText
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * appSettings.fontScale)
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -517,13 +555,13 @@ Item {
                                     width: 66
                                     text: modelData.cmd
                                     color: page.colors.text
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                                 Text {
                                     text: modelData.hint
                                     color: page.colors.muted
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -584,7 +622,7 @@ Item {
                                 width: parent.width - 80
                                 text: modelData.name
                                 color: page.colors.text
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -594,7 +632,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: page.pending.indexOf(modelData.name) >= 0 ? "✓" : modelData.size
                                 color: page.pending.indexOf(modelData.name) >= 0 ? page.colors.accent : page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: fileArea
@@ -617,7 +655,7 @@ Item {
                                        : page.settings.enterToSend ? qsTr("Enter to send · Shift+Enter for a new line")
                                                                    : qsTr("Ctrl+Enter to send")
                 color: page.voiceNotice ? page.colors.accent : page.colors.muted
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * appSettings.fontScale)
                 textFormat: Text.PlainText
             }
         }
@@ -666,7 +704,7 @@ Item {
                             y: 6
                             text: agentSection.modelData.name + "  ·  " + agentSection.modelData.tier
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                     }
@@ -687,7 +725,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: modelData
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                             Text {
@@ -698,7 +736,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "✓"
                                 color: page.colors.accent
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: rowArea

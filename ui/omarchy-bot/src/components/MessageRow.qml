@@ -80,14 +80,14 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "▤"
                             color: row.colors.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                         }
                         Text {
                             id: chipText
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData
                             color: row.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                     }
@@ -166,13 +166,13 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: row.runState
                         color: row.stateColor
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "· " + row.runWorktree
                         color: row.colors.muted
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -180,7 +180,7 @@ Item {
                     width: parent.width
                     text: row.runTask
                     color: row.colors.text
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                 }
@@ -188,7 +188,7 @@ Item {
                     width: parent.width
                     text: row.runChecks
                     color: row.colors.muted
-                    font.pixelSize: 10
+                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                 }

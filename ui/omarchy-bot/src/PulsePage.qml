@@ -58,7 +58,7 @@ Item {
                     Text {
                         text: qsTr("Tuesday 8 Dec · last capture 12m ago · next brief in 4 days")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -75,7 +75,7 @@ Item {
                     Text {
                         text: qsTr("watching quietly")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                     }
                 }
             }
@@ -120,13 +120,13 @@ Item {
                         Text {
                             text: qsTr("Finish setup · 2 of 4 done")
                             color: page.colors.text
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * appSettings.fontScale)
                             font.weight: Font.DemiBold
                         }
                         Text {
                             text: qsTr("Detect your agents, choose what it can read, hire a starter crew.")
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                     }
@@ -147,7 +147,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTr("Finish setup")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: setupArea
@@ -173,7 +173,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "＋"
                         color: page.colors.muted
-                        font.pixelSize: 14
+                        font.pixelSize: Math.round(14 * appSettings.fontScale)
                     }
                     TextInput {
                         id: captureInput
@@ -183,7 +183,7 @@ Item {
                         color: page.colors.text
                         selectionColor: page.colors.accent
                         selectedTextColor: page.colors.accentText
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * appSettings.fontScale)
                         clip: true
                         selectByMouse: true
                         onTextChanged: page.captured = text
@@ -195,7 +195,7 @@ Item {
                         visible: captureInput.text.length === 0
                         text: qsTr("Capture a thought — it becomes material for the brief")
                         color: page.colors.muted
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                     }
                     Text {
                         visible: page.captureCount > 0
@@ -204,7 +204,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: page.captureCount + qsTr(" captured")
                         color: page.colors.green
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                     }
                     Rectangle {
                         id: captureButton
@@ -220,7 +220,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTr("Capture")
                             color: page.colors.accentText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -258,19 +258,19 @@ Item {
                                 Text {
                                     text: modelData.k
                                     color: page.colors.muted
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                     font.letterSpacing: 1
                                 }
                                 Text {
                                     text: modelData.v
                                     color: page.colors[modelData.tone]
-                                    font.pixelSize: 20
+                                    font.pixelSize: Math.round(20 * appSettings.fontScale)
                                     font.weight: Font.DemiBold
                                 }
                                 Text {
                                     text: modelData.d
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -317,7 +317,7 @@ Item {
                                     width: parent.width - 44
                                     text: modelData.title
                                     color: page.colors.text
-                                    font.pixelSize: 13
+                                    font.pixelSize: Math.round(13 * appSettings.fontScale)
                                     font.weight: Font.DemiBold
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
@@ -330,7 +330,7 @@ Item {
                                     text: modelData.body
                                     color: page.colors.text
                                     opacity: 0.78
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     wrapMode: Text.WordWrap
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
@@ -357,7 +357,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: modelData
                                                 color: page.colors.muted
-                                                font.pixelSize: 9
+                                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                             }
                                         }
                                     }
@@ -402,7 +402,7 @@ Item {
                                     width: parent.width - 58
                                     text: modelData.task
                                     color: page.colors.text
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
                                 }
@@ -411,7 +411,7 @@ Item {
                                     y: 30
                                     text: modelData.bot
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                                 Rectangle {
                                     x: 12
@@ -449,7 +449,7 @@ Item {
                                 y: 12
                                 text: qsTr("Sunday 06:00 · in 4d")
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 font.weight: Font.DemiBold
                             }
                             Column {
@@ -471,12 +471,12 @@ Item {
                                         Text {
                                             text: "·"
                                             color: page.colors.muted
-                                            font.pixelSize: 11
+                                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                                         }
                                         Text {
                                             text: modelData
                                             color: page.colors.muted
-                                            font.pixelSize: 11
+                                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                                             textFormat: Text.PlainText
                                         }
                                     }
@@ -496,7 +496,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: qsTr("Open last brief")
                                     color: page.colors.text
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 }
                             }
                         }

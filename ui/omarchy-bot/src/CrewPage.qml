@@ -225,7 +225,7 @@ Item {
             anchors.centerIn: parent
             text: chip.label
             color: chip.current ? page.colors.text : page.colors.muted
-            font.pixelSize: 11
+            font.pixelSize: Math.round(11 * appSettings.fontScale)
             textFormat: Text.PlainText
         }
         MouseArea {
@@ -254,7 +254,7 @@ Item {
             anchors.centerIn: parent
             text: button.label
             color: button.danger ? page.colors.muted : page.colors.text
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * appSettings.fontScale)
             textFormat: Text.PlainText
         }
         MouseArea {
@@ -284,7 +284,7 @@ Item {
             anchors.centerIn: parent
             text: chip.label
             color: chip.current ? page.colors.text : page.colors.muted
-            font.pixelSize: 11
+            font.pixelSize: Math.round(11 * appSettings.fontScale)
             textFormat: Text.PlainText
         }
         MouseArea {
@@ -318,7 +318,7 @@ Item {
                 anchors.centerIn: parent
                 text: "✓"
                 color: page.colors.accentText
-                font.pixelSize: 9
+                font.pixelSize: Math.round(9 * appSettings.fontScale)
             }
         }
         Text {
@@ -326,7 +326,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: toggle.label
             color: page.colors.text
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * appSettings.fontScale)
             textFormat: Text.PlainText
         }
         MouseArea {
@@ -357,7 +357,7 @@ Item {
                     Text {
                         text: page.bots.count + qsTr(" bots · 4 working · 2 waiting for you")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -377,12 +377,12 @@ Item {
                         Text {
                             text: "＋"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         Text {
                             text: qsTr("Hire a bot")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -409,7 +409,7 @@ Item {
             Layout.leftMargin: 28
             Layout.rightMargin: 22
             Layout.topMargin: 12
-            Layout.preferredHeight: 26
+            Layout.preferredHeight: implicitHeight
             spacing: 6
 
             Repeater {
@@ -483,7 +483,7 @@ Item {
                                 width: parent.width - 92
                                 text: model.name
                                 color: page.colors.text
-                                font.pixelSize: 14
+                                font.pixelSize: Math.round(14 * appSettings.fontScale)
                                 font.weight: Font.DemiBold
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
@@ -494,7 +494,7 @@ Item {
                                 width: parent.width - 92
                                 text: model.role
                                 color: page.colors.muted
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -522,7 +522,7 @@ Item {
                                 Text {
                                     text: page.stateLabel(model.state)
                                     color: page.stateColor(model.state)
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -534,7 +534,7 @@ Item {
                                 text: model.detail
                                 color: page.colors.text
                                 opacity: 0.82
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -563,7 +563,7 @@ Item {
                                 anchors.bottomMargin: 12
                                 text: model.dept
                                 color: page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 font.letterSpacing: 0.8
                                 textFormat: Text.PlainText
                             }
@@ -574,7 +574,7 @@ Item {
                                 anchors.bottomMargin: 12
                                 text: model.nextRun
                                 color: page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
 
@@ -595,7 +595,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: model.badge
                                     color: page.colors.accentText
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     font.bold: true
                                 }
                             }
@@ -638,7 +638,7 @@ Item {
                         anchors.centerIn: parent
                         text: "✕"
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: closeDetailArea
@@ -675,7 +675,7 @@ Item {
                                 width: parent.width
                                 text: page.selected ? page.selected.name : ""
                                 color: page.colors.text
-                                font.pixelSize: 15
+                                font.pixelSize: Math.round(15 * appSettings.fontScale)
                                 font.weight: Font.DemiBold
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
@@ -684,7 +684,7 @@ Item {
                                 width: parent.width
                                 text: page.selected ? page.selected.role + " · " + page.selected.dept : ""
                                 color: page.colors.muted
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -702,7 +702,7 @@ Item {
                                     text: page.selected ? page.stateLabel(page.selected.state) : ""
                                     color: page.selected ? page.stateColor(page.selected.state)
                                                          : page.colors.muted
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 }
                             }
                         }
@@ -718,7 +718,7 @@ Item {
                         width: parent.width
                         text: page.selected ? page.selected.detail : ""
                         color: page.colors.text
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
@@ -726,14 +726,14 @@ Item {
                     Text {
                         text: qsTr("ACTIVITY")
                         color: page.colors.muted
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                         font.letterSpacing: 1
                     }
                     Text {
                         width: parent.width
                         text: page.selected ? page.selected.activity : ""
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         lineHeight: 1.4
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
@@ -742,7 +742,7 @@ Item {
                     Text {
                         text: qsTr("POWER")
                         color: page.colors.muted
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                         font.letterSpacing: 1
                     }
                     Flow {
@@ -766,7 +766,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                             }
                         }
@@ -803,7 +803,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTr("Ask this bot")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: chatArea
@@ -824,7 +824,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTr("Open bot page")
                             color: page.colors.accentText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -877,13 +877,13 @@ Item {
                         Text {
                             text: qsTr("Hire a bot")
                             color: page.colors.text
-                            font.pixelSize: 16
+                            font.pixelSize: Math.round(16 * appSettings.fontScale)
                             font.weight: Font.DemiBold
                         }
                         Text {
                             text: qsTr("Step ") + (page.hireStep + 1) + " · " + page.stepName()
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                     }
@@ -900,7 +900,7 @@ Item {
                             anchors.centerIn: parent
                             text: "✕"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: hireCloseArea
@@ -959,7 +959,7 @@ Item {
                                     width: parent.width - 60
                                     text: modelData.name
                                     color: page.colors.text
-                                    font.pixelSize: 12
+                                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                                     font.weight: Font.DemiBold
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
@@ -970,7 +970,7 @@ Item {
                                     width: parent.width - 60
                                     text: modelData.dept
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
                                 }
@@ -980,7 +980,7 @@ Item {
                                     width: parent.width - 24
                                     text: modelData.role
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     wrapMode: Text.WordWrap
                                     maximumLineCount: 2
                                     elide: Text.ElideRight
@@ -1004,7 +1004,7 @@ Item {
                         Text {
                             text: qsTr("NAME")
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             font.letterSpacing: 1
                         }
                         Rectangle {
@@ -1024,7 +1024,7 @@ Item {
                                 color: page.colors.text
                                 selectionColor: page.colors.accent
                                 selectedTextColor: page.colors.accentText
-                                font.pixelSize: 13
+                                font.pixelSize: Math.round(13 * appSettings.fontScale)
                                 selectByMouse: true
                                 clip: true
                                 Component.onCompleted: text = page.hireName
@@ -1036,7 +1036,7 @@ Item {
                         Text {
                             text: qsTr("SCHEDULE")
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             font.letterSpacing: 1
                         }
                         Row {
@@ -1055,7 +1055,7 @@ Item {
                         Text {
                             text: qsTr("AUTONOMY")
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             font.letterSpacing: 1
                         }
                         Row {
@@ -1074,7 +1074,7 @@ Item {
                         Text {
                             text: qsTr("ACCESS")
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             font.letterSpacing: 1
                         }
                         ToggleRow {
@@ -1109,14 +1109,14 @@ Item {
                                 Text {
                                     text: page.hireName
                                     color: page.colors.text
-                                    font.pixelSize: 14
+                                    font.pixelSize: Math.round(14 * appSettings.fontScale)
                                     font.weight: Font.DemiBold
                                     textFormat: Text.PlainText
                                 }
                                 Text {
                                     text: page.hirePick >= 0 ? page.hireTemplates[page.hirePick].dept : ""
                                     color: page.colors.muted
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -1142,7 +1142,7 @@ Item {
                                     width: 96
                                     text: modelData.label
                                     color: page.colors.muted
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                                 Text {
@@ -1152,7 +1152,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.value
                                     color: page.colors.text
-                                    font.pixelSize: 12
+                                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
                                 }
@@ -1163,7 +1163,7 @@ Item {
                             width: parent.width
                             text: qsTr("It starts read-only. Anything it wants to send, publish or merge waits for your approval.")
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                             textFormat: Text.PlainText
                         }
@@ -1180,7 +1180,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: qsTr("You can change this later")
                         color: page.colors.muted
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
 
@@ -1201,7 +1201,7 @@ Item {
                             anchors.centerIn: parent
                             text: page.hireStep === 2 ? qsTr("Hire bot") : qsTr("Continue")
                             color: hireContinue.blocked ? page.colors.muted : page.colors.accentText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -1233,7 +1233,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTr("Back")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: hireBackArea

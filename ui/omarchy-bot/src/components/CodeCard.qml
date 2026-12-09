@@ -29,7 +29,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: "shell"
             color: card.colors.muted
-            font.pixelSize: 10
+            font.pixelSize: Math.round(10 * appSettings.fontScale)
             font.letterSpacing: 0.6
         }
 
@@ -47,7 +47,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: card.copied ? qsTr("Copied") : qsTr("Copy")
                 color: card.copied ? card.colors.accent : card.colors.muted
-                font.pixelSize: 10
+                font.pixelSize: Math.round(10 * appSettings.fontScale)
             }
             MouseArea {
                 id: copyArea
@@ -87,7 +87,7 @@ Rectangle {
         selectionColor: card.colors.accent
         selectedTextColor: card.colors.accentText
         font.family: "monospace"
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * appSettings.fontScale)
         wrapMode: TextEdit.NoWrap
         clip: true
     }

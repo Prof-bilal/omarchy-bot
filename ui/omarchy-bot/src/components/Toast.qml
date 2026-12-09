@@ -40,7 +40,7 @@ Item {
             anchors.centerIn: parent
             text: root.message
             color: root.colors.text
-            font.pixelSize: 11
+            font.pixelSize: Math.round(11 * appSettings.fontScale)
             textFormat: Text.PlainText
         }
     }

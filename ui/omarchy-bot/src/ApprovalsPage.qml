@@ -126,7 +126,7 @@ Item {
                     Text {
                         text: page.items.length + qsTr(" waiting · nothing sends, publishes or merges without you")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -147,12 +147,12 @@ Item {
                         Text {
                             text: "✓"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         Text {
                             text: qsTr("Approve all sends")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -178,7 +178,7 @@ Item {
             Layout.leftMargin: 28
             Layout.rightMargin: 22
             Layout.topMargin: 12
-            Layout.preferredHeight: 26
+            Layout.preferredHeight: implicitHeight
             spacing: 6
 
             Repeater {
@@ -242,7 +242,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: modelData.cls.toUpperCase()
                                 color: page.classColor(modelData.cls)
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 font.letterSpacing: 0.6
                             }
                         }
@@ -253,7 +253,7 @@ Item {
                             width: parent.width - 200
                             text: modelData.title
                             color: page.colors.text
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * appSettings.fontScale)
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
                         }
@@ -263,7 +263,7 @@ Item {
                             width: parent.width - 200
                             text: modelData.bot + " · " + modelData.target
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
                         }
@@ -274,7 +274,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.when
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                         }
 
                         MouseArea {
@@ -306,12 +306,12 @@ Item {
                         Text {
                             text: modelData.ok ? "✓" : "✕"
                             color: modelData.ok ? page.colors.green : page.colors.red
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                         Text {
                             text: modelData.title + " · " + modelData.bot
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                     }
@@ -367,7 +367,7 @@ Item {
                         Text {
                             text: page.openId !== "" ? page.itemById(page.openId).cls.toUpperCase() : ""
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             font.letterSpacing: 1
                         }
                     }
@@ -384,7 +384,7 @@ Item {
                             anchors.centerIn: parent
                             text: "✕"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: approvalClose
@@ -400,7 +400,7 @@ Item {
                     width: parent.width
                     text: page.openId !== "" ? page.itemById(page.openId).title : ""
                     color: page.colors.text
-                    font.pixelSize: 17
+                    font.pixelSize: Math.round(17 * appSettings.fontScale)
                     font.weight: Font.DemiBold
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
@@ -410,7 +410,7 @@ Item {
                     text: page.openId !== "" ? page.itemById(page.openId).bot + " · "
                                                + page.itemById(page.openId).target : ""
                     color: page.colors.muted
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                     textFormat: Text.PlainText
                 }
 
@@ -429,7 +429,7 @@ Item {
                     text: page.openId !== "" ? page.itemById(page.openId).effect : ""
                     color: page.colors.text
                     opacity: 0.85
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
                 }
@@ -451,7 +451,7 @@ Item {
                         anchors.margins: 12
                         text: page.openId !== "" ? page.itemById(page.openId).body : ""
                         color: page.colors.muted
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
@@ -482,7 +482,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Reject")
                                 color: rejectArea.containsMouse ? page.colors.red : page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: rejectArea
@@ -504,7 +504,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Approve")
                                 color: page.colors.accentText
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -554,7 +554,7 @@ Item {
                     text: qsTr("Approve ") + page.pendingSends
                           + (page.pendingSends === 1 ? qsTr(" send?") : qsTr(" sends?"))
                     color: page.colors.text
-                    font.pixelSize: 16
+                    font.pixelSize: Math.round(16 * appSettings.fontScale)
                     font.weight: Font.DemiBold
                     textFormat: Text.PlainText
                 }
@@ -563,7 +563,7 @@ Item {
                     width: parent.width
                     text: qsTr("They leave your inbox immediately, and one click covers all of them. This is the only step in the app that acts without a second look.")
                     color: page.colors.muted
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
                 }
@@ -596,7 +596,7 @@ Item {
                                 text: modelData.title + " · " + modelData.target
                                 color: page.colors.text
                                 opacity: 0.85
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -626,7 +626,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Cancel")
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -647,7 +647,7 @@ Item {
                                 text: qsTr("Approve ") + page.pendingSends
                                       + (page.pendingSends === 1 ? qsTr(" send") : qsTr(" sends"))
                                 color: page.colors.accentText
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent

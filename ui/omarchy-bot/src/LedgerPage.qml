@@ -149,7 +149,7 @@ Item {
                         text: page.total + qsTr(" records · append-only · ")
                               + (ledger.path.split("/").slice(-2).join("/"))
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         elide: Text.ElideMiddle
                         textFormat: Text.PlainText
                     }
@@ -172,12 +172,12 @@ Item {
                         Text {
                             text: "↧"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         Text {
                             text: qsTr("Copy JSONL")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -204,7 +204,7 @@ Item {
             Layout.leftMargin: 28
             Layout.rightMargin: 22
             Layout.topMargin: 12
-            Layout.preferredHeight: 26
+            Layout.preferredHeight: implicitHeight
             spacing: 6
 
             Repeater {
@@ -247,7 +247,7 @@ Item {
                         text: ledger.exists ? qsTr("The ledger is empty")
                                             : qsTr("No ledger on this machine yet")
                         color: page.colors.text
-                        font.pixelSize: 15
+                        font.pixelSize: Math.round(15 * appSettings.fontScale)
                         font.weight: Font.DemiBold
                         textFormat: Text.PlainText
                     }
@@ -257,7 +257,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         text: qsTr("Every bounded run appends a record here: the intent, the CLI that ran it, each iteration's verifier result and any rate limit.")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
@@ -267,7 +267,7 @@ Item {
                         color: page.colors.muted
                         opacity: 0.8
                         font.family: "monospace"
-                        font.pixelSize: 9
+                        font.pixelSize: Math.round(9 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -294,7 +294,7 @@ Item {
                             anchors.bottomMargin: 4
                             text: ledgerRow.isDay ? modelData.header : ""
                             color: page.colors.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                             font.letterSpacing: 1
                             textFormat: Text.PlainText
                         }
@@ -315,7 +315,7 @@ Item {
                                 text: page.timeOf(ledgerRow.record)
                                 color: page.colors.muted
                                 font.family: "monospace"
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
 
@@ -325,7 +325,7 @@ Item {
                                 width: parent.width - 250
                                 text: page.titleOf(ledgerRow.record)
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -337,7 +337,7 @@ Item {
                                 text: page.metaOf(ledgerRow.record)
                                 color: page.colors.muted
                                 font.family: "monospace"
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -360,7 +360,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: page.kindOf(ledgerRow.record)
                                     color: page.kindColor(page.kindOf(ledgerRow.record))
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -390,7 +390,7 @@ Item {
                                 text: JSON.stringify(ledgerRow.record, null, 2)
                                 color: page.colors.muted
                                 font.family: "monospace"
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 wrapMode: Text.WrapAnywhere
                                 textFormat: Text.PlainText
                             }
@@ -403,7 +403,7 @@ Item {
                     width: parent.width
                     text: qsTr("Nothing under this filter.")
                     color: page.colors.muted
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                     textFormat: Text.PlainText
                 }
             }

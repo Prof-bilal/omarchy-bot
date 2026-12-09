@@ -158,7 +158,7 @@ Item {
                     Text {
                         text: qsTr("3 running · 6 verified today · every result has a verifier")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -178,12 +178,12 @@ Item {
                         Text {
                             text: "＋"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         Text {
                             text: qsTr("New run")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -209,7 +209,7 @@ Item {
             Layout.leftMargin: 28
             Layout.rightMargin: 22
             Layout.topMargin: 12
-            Layout.preferredHeight: 26
+            Layout.preferredHeight: implicitHeight
             spacing: 6
 
             Repeater {
@@ -274,7 +274,7 @@ Item {
                                 width: parent.width - 190
                                 text: modelData.run.task
                                 color: page.colors.text
-                                font.pixelSize: 13
+                                font.pixelSize: Math.round(13 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -286,27 +286,27 @@ Item {
                                 Text {
                                     text: modelData.run.bot
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                                 Text {
                                     text: "·"
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                                 Text {
                                     text: modelData.run.worktree
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                                 Text {
                                     text: "·"
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                                 Text {
                                     text: "iter " + modelData.run.iter + "/" + modelData.run.maxIter
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                             }
 
@@ -344,7 +344,7 @@ Item {
                                 Text {
                                     text: modelData.run.state
                                     color: page.stateColor(modelData.run.state)
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -357,7 +357,7 @@ Item {
                                 text: modelData.run.passed + "/" + modelData.run.total
                                       + qsTr(" checks · ") + modelData.run.duration
                                 color: page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
 
@@ -395,7 +395,7 @@ Item {
                         anchors.centerIn: parent
                         text: "✕"
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: runCloseArea
@@ -415,7 +415,7 @@ Item {
                     Text {
                         text: page.selected >= 0 ? page.runs[page.selected].bot : ""
                         color: page.colors.text
-                        font.pixelSize: 15
+                        font.pixelSize: Math.round(15 * appSettings.fontScale)
                         font.weight: Font.DemiBold
                         textFormat: Text.PlainText
                     }
@@ -424,7 +424,7 @@ Item {
                         text: page.selected >= 0 ? page.runs[page.selected].task : ""
                         color: page.colors.text
                         opacity: 0.85
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
@@ -441,7 +441,7 @@ Item {
                         Text {
                             text: page.selected >= 0 ? page.runs[page.selected].state : ""
                             color: page.selected >= 0 ? page.stateColor(page.runs[page.selected].state) : page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                     }
@@ -476,13 +476,13 @@ Item {
                                 Text {
                                     text: modelData.k
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     width: 60
                                 }
                                 Text {
                                     text: modelData.v
                                     color: page.colors.text
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -508,7 +508,7 @@ Item {
                                     id: tabLabel
                                     text: modelData.label
                                     color: page.detailTab === modelData.key ? page.colors.text : page.colors.muted
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 }
                                 Rectangle {
                                     anchors.bottom: parent.bottom
@@ -547,7 +547,7 @@ Item {
                                     Text {
                                         text: modelData.indexOf("failed") >= 0 ? "✕" : "✓"
                                         color: modelData.indexOf("failed") >= 0 ? page.colors.red : page.colors.green
-                                        font.pixelSize: 10
+                                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                                         width: 12
                                     }
                                     Text {
@@ -555,7 +555,7 @@ Item {
                                         text: modelData.replace(" · passed", "").replace(" · failed", "")
                                         color: page.colors.text
                                         opacity: 0.8
-                                        font.pixelSize: 11
+                                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                                         wrapMode: Text.WordWrap
                                         textFormat: Text.PlainText
                                     }
@@ -588,7 +588,7 @@ Item {
                                              : modelData.indexOf("@@") === 0 ? page.colors.accent
                                              : page.colors.muted
                                         font.family: "monospace"
-                                        font.pixelSize: 9
+                                        font.pixelSize: Math.round(9 * appSettings.fontScale)
                                         wrapMode: Text.WrapAnywhere
                                         textFormat: Text.PlainText
                                     }
@@ -599,7 +599,7 @@ Item {
                                     width: parent.width
                                     text: qsTr("This run was read-only — it never touched a file.")
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                     wrapMode: Text.WordWrap
                                 }
                             }
@@ -638,7 +638,7 @@ Item {
                                                 anchors.centerIn: parent
                                                 text: qsTr("iter ") + modelData.n
                                                 color: page.colors.muted
-                                                font.pixelSize: 9
+                                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                             }
                                         }
                                         Text {
@@ -648,7 +648,7 @@ Item {
                                             text: modelData.note
                                             color: page.colors.text
                                             opacity: 0.85
-                                            font.pixelSize: 10
+                                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                                             elide: Text.ElideRight
                                             textFormat: Text.PlainText
                                         }
@@ -657,7 +657,7 @@ Item {
                                             y: 18
                                             text: modelData.checks + qsTr(" checks")
                                             color: page.colors.muted
-                                            font.pixelSize: 9
+                                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                                         }
                                         Text {
                                             anchors.right: parent.right
@@ -666,7 +666,7 @@ Item {
                                             text: modelData.state
                                             color: modelData.state === "verified" ? page.colors.green
                                                  : modelData.state === "running" ? page.colors.blue : page.colors.red
-                                            font.pixelSize: 9
+                                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                                         }
                                     }
                                 }
@@ -676,7 +676,7 @@ Item {
                                     width: parent.width
                                     text: qsTr("No iteration history for this run.")
                                     color: page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                             }
                         }
@@ -698,7 +698,7 @@ Item {
                             text: page.selected >= 0 ? page.runs[page.selected].log : ""
                             color: page.colors.muted
                             font.family: "monospace"
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                             textFormat: Text.PlainText
                         }
@@ -723,7 +723,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Open full run")
                                 color: page.colors.text
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: fullRunArea
@@ -751,7 +751,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Abort")
                                 color: page.colors.red
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: abortArea
@@ -799,7 +799,7 @@ Item {
                 Text {
                     text: qsTr("New run")
                     color: page.colors.text
-                    font.pixelSize: 16
+                    font.pixelSize: Math.round(16 * appSettings.fontScale)
                     font.weight: Font.DemiBold
                     textFormat: Text.PlainText
                 }
@@ -807,7 +807,7 @@ Item {
                     width: parent.width
                     text: qsTr("Bounded: 5 iterations at most, its own worktree, and the verifier decides whether it counts.")
                     color: page.colors.muted
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
                 }
@@ -829,7 +829,7 @@ Item {
                         color: page.colors.text
                         selectionColor: page.colors.accent
                         selectedTextColor: page.colors.accentText
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                         clip: true
                         selectByMouse: true
                         focus: page.newOpen
@@ -843,7 +843,7 @@ Item {
                         visible: runTaskInput.text.length === 0
                         text: qsTr("What should the crew do?")
                         color: page.colors.muted
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -869,7 +869,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Cancel")
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -888,7 +888,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Start run")
                                 color: page.newTask.trim().length > 0 ? page.colors.accentText : page.colors.muted
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent

@@ -263,7 +263,7 @@ Item {
             anchors.centerIn: parent
             text: chip.label
             color: chip.current ? page.colors.text : page.colors.muted
-            font.pixelSize: 11
+            font.pixelSize: Math.round(11 * appSettings.fontScale)
             textFormat: Text.PlainText
         }
         MouseArea {
@@ -296,7 +296,7 @@ Item {
                         text: page.connectedCount() + qsTr(" of ") + page.plugins.length
                               + qsTr(" connected · bots act through these")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -317,7 +317,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "⌕"
                             color: page.colors.muted
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * appSettings.fontScale)
                         }
                         TextInput {
                             id: searchInput
@@ -327,7 +327,7 @@ Item {
                             color: page.colors.text
                             selectionColor: page.colors.accent
                             selectedTextColor: page.colors.accentText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                             clip: true
                             selectByMouse: true
                             onTextChanged: page.query = text
@@ -338,7 +338,7 @@ Item {
                             visible: searchInput.text.length === 0
                             text: qsTr("Search plugins")
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
                 }
@@ -357,7 +357,7 @@ Item {
             Layout.leftMargin: 28
             Layout.rightMargin: 22
             Layout.topMargin: 12
-            Layout.preferredHeight: 26
+            Layout.preferredHeight: implicitHeight
             spacing: 6
 
             Repeater {
@@ -437,7 +437,7 @@ Item {
                             width: parent.width - 70
                             text: modelData.name
                             color: page.colors.text
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * appSettings.fontScale)
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
@@ -448,7 +448,7 @@ Item {
                             width: parent.width - 70
                             text: modelData.category
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
                         }
@@ -461,7 +461,7 @@ Item {
                             text: modelData.blurb
                             color: page.colors.text
                             opacity: 0.78
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                             maximumLineCount: 2
                             elide: Text.ElideRight
@@ -485,7 +485,7 @@ Item {
                                 color: modelData.status === "connected" ? page.colors.green
                                      : modelData.status === "needs_login" ? page.colors.yellow
                                      : page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                         }
@@ -499,7 +499,7 @@ Item {
                                  : qsTr("Connect")
                             color: modelData.status === "connected" ? page.colors.muted
                                  : page.colors.accent
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             elide: Text.ElideLeft
                             width: Math.min(implicitWidth, parent.width * 0.45)
                             textFormat: Text.PlainText
@@ -598,7 +598,7 @@ Item {
                         Text {
                             text: page.pluginById(page.openId) ? page.pluginById(page.openId).name : ""
                             color: page.colors.text
-                            font.pixelSize: 16
+                            font.pixelSize: Math.round(16 * appSettings.fontScale)
                             font.weight: Font.DemiBold
                             textFormat: Text.PlainText
                         }
@@ -606,7 +606,7 @@ Item {
                             text: (page.pluginById(page.openId) ? page.pluginById(page.openId).category : "")
                                   + qsTr(" · by omarchy-bot")
                             color: page.colors.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                     }
@@ -623,7 +623,7 @@ Item {
                             anchors.centerIn: parent
                             text: "✕"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: closePluginArea
@@ -661,7 +661,7 @@ Item {
                         text: page.pluginById(page.openId) ? page.pluginById(page.openId).blurb : ""
                         color: page.colors.text
                         opacity: 0.82
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                         lineHeight: 1.35
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
@@ -674,7 +674,7 @@ Item {
                         Text {
                             text: qsTr("WHAT BOTS CAN DO")
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             font.letterSpacing: 1.1
                             textFormat: Text.PlainText
                         }
@@ -706,7 +706,7 @@ Item {
                                         text: modelData
                                         color: page.colors.text
                                         opacity: 0.85
-                                        font.pixelSize: 12
+                                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                                         lineHeight: 1.25
                                         wrapMode: Text.WordWrap
                                         textFormat: Text.PlainText
@@ -723,7 +723,7 @@ Item {
                         Text {
                             text: qsTr("ACCESS")
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             font.letterSpacing: 1.1
                             textFormat: Text.PlainText
                         }
@@ -762,7 +762,7 @@ Item {
                                             text: modelData
                                             color: page.colors.text
                                             opacity: 0.78
-                                            font.pixelSize: 10
+                                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                                             textFormat: Text.PlainText
                                         }
                                     }
@@ -773,7 +773,7 @@ Item {
                             width: parent.width
                             text: qsTr("Green can only read. Amber can change or send something.")
                             color: page.colors.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             opacity: 0.8
                             wrapMode: Text.WordWrap
                             textFormat: Text.PlainText
@@ -800,7 +800,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: "!"
                                 color: page.colors.background
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 font.weight: Font.Bold
                             }
                         }
@@ -811,7 +811,7 @@ Item {
                             text: qsTr("Sending, publishing and spending always wait for your approval.")
                             color: page.colors.text
                             opacity: 0.75
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                             textFormat: Text.PlainText
                         }
@@ -831,7 +831,7 @@ Item {
                               + qsTr(" so your bots can use it. Credentials stay in your system keyring.")
                         color: page.colors.text
                         opacity: 0.85
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
@@ -852,12 +852,12 @@ Item {
                             Text {
                                 text: qsTr("Sign in with your browser")
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             Text {
                                 text: qsTr("Opens the provider's page · tokens go to the keyring")
                                 color: page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                         }
@@ -884,12 +884,12 @@ Item {
                             Text {
                                 text: qsTr("Paste an API token")
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             Text {
                                 text: qsTr("For tools without OAuth, or a read-only token")
                                 color: page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                         }
@@ -918,7 +918,7 @@ Item {
                             color: page.colors.text
                             selectionColor: page.colors.accent
                             selectedTextColor: page.colors.accentText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                             selectByMouse: true
                             clip: true
                             echoMode: TextInput.Password
@@ -930,7 +930,7 @@ Item {
                             visible: tokenInput.text.length === 0
                             text: qsTr("token …")
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
 
@@ -938,7 +938,7 @@ Item {
                         width: parent.width
                         text: qsTr("You can revoke this at any time. The UI never stores raw provider keys.")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
@@ -980,7 +980,7 @@ Item {
                                 text: page.authMethod === "oauth" ? qsTr("Waiting for your browser…")
                                                                   : qsTr("Checking the token…")
                                 color: page.colors.muted
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                         }
                     }
@@ -1004,7 +1004,7 @@ Item {
                     Text {
                         text: qsTr("SETTINGS")
                         color: page.colors.muted
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                         font.letterSpacing: 1
                     }
 
@@ -1017,7 +1017,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: qsTr("Sync every")
                             color: page.colors.text
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                         Repeater {
                             model: ["5m", "15m", "1h"]
@@ -1035,7 +1035,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData
                                     color: page.option(page.openId, "interval", "15m") === modelData ? page.colors.accentText : page.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -1055,7 +1055,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: qsTr("Allow bots to write to this connection")
                             color: page.colors.text
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
                         }
@@ -1097,7 +1097,7 @@ Item {
                         width: parent.width
                         text: qsTr("Disconnect ") + (page.openId !== "" ? page.pluginById(page.openId).name : "") + "?"
                         color: page.colors.text
-                        font.pixelSize: 15
+                        font.pixelSize: Math.round(15 * appSettings.fontScale)
                         font.weight: Font.DemiBold
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
@@ -1106,7 +1106,7 @@ Item {
                         width: parent.width
                         text: qsTr("Bots lose access immediately. Stored credentials are removed from this machine; runs that used the connection keep their ledger entries.")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
@@ -1126,13 +1126,13 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "!"
                                 color: page.colors.red
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: qsTr("2 bots currently use this connection")
                                 color: page.colors.muted
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                         }
@@ -1184,7 +1184,7 @@ Item {
                                       : ""
                                 color: page.colors.text
                                 opacity: 0.7
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                         }
@@ -1211,7 +1211,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Keep it")
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: keepArea
@@ -1233,7 +1233,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Disconnect")
                                 color: "#ffffff"
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -1259,7 +1259,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Back")
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: backArea
@@ -1286,7 +1286,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: page.step === "auth" ? qsTr("Authorize") : qsTr("Connect")
                                 color: page.colors.accentText
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -1318,7 +1318,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Disconnect")
                                 color: disconnectArea.containsMouse ? page.colors.red : page.colors.muted
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 id: disconnectArea

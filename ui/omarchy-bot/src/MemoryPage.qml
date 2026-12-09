@@ -127,7 +127,7 @@ Item {
                         width: parent.width
                         text: qsTr("1,284 events · 41 themes · stored in ~/.local/state/omarchy-bot")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
                     }
@@ -146,7 +146,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "⌕"
                         color: page.colors.muted
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                     }
                     TextInput {
                         id: searchInput
@@ -156,7 +156,7 @@ Item {
                         color: page.colors.text
                         selectionColor: page.colors.accent
                         selectedTextColor: page.colors.accentText
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         clip: true
                         selectByMouse: true
                         onTextChanged: page.query = text
@@ -167,7 +167,7 @@ Item {
                         visible: searchInput.text.length === 0
                         text: qsTr("Search memory")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                     }
                 }
 
@@ -188,12 +188,12 @@ Item {
                         Text {
                             text: "↧"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         Text {
                             text: qsTr("Copy JSON")
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -248,7 +248,7 @@ Item {
                                 visible: index === 0 || page.visibleEvents[index - 1].day !== modelData.day
                                 text: modelData.day
                                 color: page.colors.muted
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 font.letterSpacing: 1.1
                             }
 
@@ -276,7 +276,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: modelData.type.toUpperCase()
                                         color: page.colors[modelData.tone]
-                                        font.pixelSize: 8
+                                        font.pixelSize: Math.round(8 * appSettings.fontScale)
                                         font.letterSpacing: 0.6
                                     }
                                 }
@@ -286,7 +286,7 @@ Item {
                                     width: parent.width - typeText.parent.width - 176
                                     text: modelData.title
                                     color: page.colors.text
-                                    font.pixelSize: 12
+                                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                                     elide: Text.ElideRight
                                     textFormat: Text.PlainText
                                 }
@@ -296,7 +296,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.source + " · " + modelData.time
                                     color: page.colors.muted
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                     textFormat: Text.PlainText
                                 }
                             }
@@ -315,14 +315,14 @@ Item {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: qsTr("Nothing matches \u201C") + page.query + "\u201D"
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: qsTr("Try a source like git, or a word from a note.")
                                 color: page.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                             }
                         }
                     }
@@ -365,7 +365,7 @@ Item {
                             width: parent.width - 44
                             text: modelData.title
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
@@ -378,7 +378,7 @@ Item {
                             text: modelData.body
                             color: page.colors.text
                             opacity: 0.75
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             wrapMode: Text.WordWrap
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
@@ -388,7 +388,7 @@ Item {
                             y: 58
                             text: modelData.when
                             color: page.colors.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                         }
                     }
                 }
@@ -420,13 +420,13 @@ Item {
                             Text {
                                 text: modelData.name
                                 color: page.colors.text
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                             Text {
                                 text: modelData.detail
                                 color: page.colors.muted
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                         }
@@ -474,7 +474,7 @@ Item {
                         anchors.centerIn: parent
                         text: qsTr("Forget the last 24 hours")
                         color: page.colors.red
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: forgetArea
@@ -530,7 +530,7 @@ Item {
                     width: parent.width
                     text: qsTr("Forget the last 24 hours?")
                     color: page.colors.text
-                    font.pixelSize: 16
+                    font.pixelSize: Math.round(16 * appSettings.fontScale)
                     font.weight: Font.DemiBold
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
@@ -541,7 +541,7 @@ Item {
                           ? qsTr("1 event from today will be removed. Themes already written stay, and this cannot be undone.")
                           : qsTr("%1 events from today will be removed. Themes already written stay, and this cannot be undone.").arg(page.todayCount())
                     color: page.colors.muted
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
                 }
@@ -567,7 +567,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Cancel")
                                 color: page.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -586,7 +586,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: qsTr("Forget")
                                 color: page.colors.background
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                             MouseArea {
                                 anchors.fill: parent

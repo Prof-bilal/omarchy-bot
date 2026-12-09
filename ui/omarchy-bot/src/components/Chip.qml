@@ -21,7 +21,7 @@ Rectangle {
         anchors.centerIn: parent
         text: chip.label
         color: chip.current ? chip.colors.text : chip.colors.muted
-        font.pixelSize: 11
+        font.pixelSize: Math.round(11 * appSettings.fontScale)
         textFormat: Text.PlainText
     }
     MouseArea {

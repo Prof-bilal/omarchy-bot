@@ -34,6 +34,11 @@ ApplicationWindow {
     property var activeRun: null
     property int activeRunIndex: -1
 
+    // Eight labels need roughly 740px at normal size and more as text grows,
+    // so below ~1000px (or at a larger text size) the tabs fall back to icons
+    // and keep the open one labelled.
+    readonly property bool tabLabels: win.width >= 1000 || appSettings.fontScale <= 1.0
+
     // AGENTS.md: a rate limit is a cooldown, never a blind retry. The core
     // reports the window and the reroute; this strip is where it is visible.
     property string cooledAgent: "Codex"
@@ -119,6 +124,11 @@ ApplicationWindow {
         readonly property color yellow: theme.colors["yellow"]
         readonly property color magenta: theme.colors["magenta"]
         readonly property color cyan: theme.colors["cyan"]
+        // surface is translucent over background; the tab strip's edge fades
+        // must paint the composited color to hide a clipped label.
+        readonly property color surfaceFlat: Qt.rgba(surface.a * surface.r + (1 - surface.a) * background.r,
+                                                      surface.a * surface.g + (1 - surface.a) * background.g,
+                                                      surface.a * surface.b + (1 - surface.a) * background.b, 1)
         readonly property int radius: 14
         readonly property int panelRadius: theme.radius > 0 ? theme.radius + 4 : 16
     }
@@ -362,7 +372,7 @@ ApplicationWindow {
             Text {
                 text: qsTr("Omarchy Bot")
                 color: pal.text
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * appSettings.fontScale)
                 font.weight: Font.DemiBold
             }
             Item { Layout.fillWidth: true }
@@ -375,79 +385,174 @@ ApplicationWindow {
             color: pal.border
         }
 
-        Row {
+        Flickable {
+            id: tabStrip
             anchors.left: parent.left
             anchors.leftMargin: sidebar.width + 12
+            anchors.right: parent.right
+            anchors.rightMargin: 4
             anchors.verticalCenter: parent.verticalCenter
             height: parent.height
-            spacing: 2
+            contentWidth: tabItems.implicitWidth
+            contentHeight: height
+            flickableDirection: Flickable.HorizontalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            // Eight labels stop fitting near the 900px minimum, so the
+            // strip scrolls instead of running off the window.
+            interactive: contentWidth > width
+            clip: true
 
-            Repeater {
-                model: [
-                    { route: "crew", icon: "UsersGroupTwoRounded", label: qsTr("Crew"), badge: bots.count },
-                    { route: "plugins", icon: "Modules", label: qsTr("Plugins"), badge: -1 },
-                    { route: "runs", icon: "PlayCircle", label: qsTr("Runs"), badge: 3 },
-                    { route: "approvals", icon: "ClipboardCheck", label: qsTr("Approvals"), badge: 6 },
-                    { route: "pulse", icon: "Pulse", label: qsTr("Pulse"), badge: -1 },
-                    { route: "brief", icon: "FileText", label: qsTr("Brief"), badge: -1 },
-                    { route: "memory", icon: "AiBrain", label: qsTr("Memory"), badge: -1 },
-                    { route: "models", icon: "Cpu", label: qsTr("Models"), badge: -1 }
-                ]
-
-                Item {
-                    id: topTab
-                    required property var modelData
-
-                    // Tabs keep their labels at the 900px minimum width.
-                    width: tabRow.implicitWidth + (win.width < 1060 ? 12 : 22)
-                    height: parent.height
-
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.topMargin: 7
-                        anchors.bottomMargin: 7
-                        radius: 8
-                        color: win.page === topTab.modelData.route ? pal.raised
-                             : tabArea.containsMouse ? pal.raised : "transparent"
-                        opacity: win.page === topTab.modelData.route ? 1 : 0.6
-                    }
-
-                    Row {
-                        id: tabRow
-                        anchors.centerIn: parent
-                        spacing: 6
-
-                        NavIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            size: 16
-                            source: "qrc:/icons/nav/" + topTab.modelData.icon + ".svg"
-                            color: win.page === topTab.modelData.route ? pal.text : pal.muted
-                        }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: topTab.modelData.label
-                            color: win.page === topTab.modelData.route ? pal.text : pal.muted
-                            font.pixelSize: 12
-                            textFormat: Text.PlainText
-                        }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: topTab.modelData.badge >= 0
-                            text: topTab.modelData.badge
-                            color: pal.muted
-                            font.pixelSize: 9
-                            textFormat: Text.PlainText
-                        }
-                    }
-
-                    MouseArea {
-                        id: tabArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: win.page = topTab.modelData.route
+            // Keep the open tab reachable when the strip is scrolled.
+            function revealActive() {
+                var target = contentX
+                for (var i = 0; i < tabItems.children.length; i++) {
+                    var tab = tabItems.children[i]
+                    if (tab.modelData && tab.modelData.route === win.page) {
+                        if (tab.x < contentX)
+                            target = tab.x
+                        else if (tab.x + tab.width > contentX + width)
+                            target = tab.x + tab.width - width
+                        break
                     }
                 }
+                if (target === contentX)
+                    return
+                // Snap to a tab boundary: a scrolled strip then starts on a
+                // tab, so the left edge never shows half a label.
+                var snapped = 0
+                for (var j = 0; j < tabItems.children.length; j++) {
+                    var other = tabItems.children[j]
+                    if (other.x <= target + 0.5)
+                        snapped = other.x
+                }
+                contentX = Math.min(snapped, Math.max(0, contentWidth - width))
+            }
+
+            onWidthChanged: revealActive()
+            Component.onCompleted: revealActive()
+
+            Connections {
+                target: win
+                function onPageChanged() { tabStrip.revealActive() }
+            }
+
+            ScrollBar.horizontal: ScrollBar {
+                visible: tabStrip.contentWidth > tabStrip.width
+                policy: ScrollBar.AlwaysOn
+                height: 2
+                contentItem: Rectangle { radius: 1; color: Qt.rgba(pal.text.r, pal.text.g, pal.text.b, 0.28) }
+                background: Item {}
+            }
+
+            Row {
+                id: tabItems
+                height: tabStrip.height
+                spacing: 2
+
+                    Repeater {
+                        model: [
+                            { route: "crew", icon: "UsersGroupTwoRounded", label: qsTr("Crew"), badge: bots.count },
+                            { route: "plugins", icon: "Modules", label: qsTr("Plugins"), badge: -1 },
+                            { route: "runs", icon: "PlayCircle", label: qsTr("Runs"), badge: 3 },
+                            { route: "approvals", icon: "ClipboardCheck", label: qsTr("Approvals"), badge: 6 },
+                            { route: "pulse", icon: "Pulse", label: qsTr("Pulse"), badge: -1 },
+                            { route: "brief", icon: "FileText", label: qsTr("Brief"), badge: -1 },
+                            { route: "memory", icon: "AiBrain", label: qsTr("Memory"), badge: -1 },
+                            { route: "models", icon: "Cpu", label: qsTr("Models"), badge: -1 }
+                        ]
+
+                        Item {
+                            id: topTab
+                            required property var modelData
+
+                            width: win.tabLabels || win.page === topTab.modelData.route
+                                   ? tabRow.implicitWidth + (win.width < 1060 ? 8 : 22)
+                                   : 34
+                            height: parent.height
+
+                            ToolTip.visible: tabArea.containsMouse && !win.tabLabels
+                                             && win.page !== topTab.modelData.route
+                            ToolTip.text: topTab.modelData.label
+                            ToolTip.delay: 400
+
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.topMargin: 7
+                                anchors.bottomMargin: 7
+                                radius: 8
+                                color: win.page === topTab.modelData.route ? pal.raised
+                                     : tabArea.containsMouse ? pal.raised : "transparent"
+                                opacity: win.page === topTab.modelData.route ? 1 : 0.6
+                            }
+
+                            Row {
+                                id: tabRow
+                                anchors.centerIn: parent
+                                spacing: 6
+
+                                NavIcon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    size: 16
+                                    source: "qrc:/icons/nav/" + topTab.modelData.icon + ".svg"
+                                    color: win.page === topTab.modelData.route ? pal.text : pal.muted
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: win.tabLabels || win.page === topTab.modelData.route
+                                    text: topTab.modelData.label
+                                    color: win.page === topTab.modelData.route ? pal.text : pal.muted
+                                    font.pixelSize: Math.round(12 * appSettings.fontScale)
+                                    textFormat: Text.PlainText
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: topTab.modelData.badge >= 0
+                                    text: topTab.modelData.badge
+                                    color: pal.muted
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
+                                    textFormat: Text.PlainText
+                                }
+                            }
+
+                            MouseArea {
+                                id: tabArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: win.page = topTab.modelData.route
+                            }
+                        }
+                    }
+                }
+            }
+
+        // Fades over the strip's edges so a scrolled tab never shows half a
+        // glyph against the bar.
+        Rectangle {
+            x: tabStrip.x
+            anchors.verticalCenter: parent.verticalCenter
+            width: 22
+            height: parent.height
+            visible: tabStrip.contentX > 0.5
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: pal.surfaceFlat }
+                GradientStop { position: 0.78; color: pal.surfaceFlat }
+                GradientStop { position: 1.0; color: Qt.rgba(pal.surfaceFlat.r, pal.surfaceFlat.g, pal.surfaceFlat.b, 0) }
+            }
+        }
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: 22
+            height: parent.height
+            visible: tabStrip.contentX + tabStrip.width < tabStrip.contentWidth - 0.5
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: Qt.rgba(pal.surfaceFlat.r, pal.surfaceFlat.g, pal.surfaceFlat.b, 0) }
+                GradientStop { position: 0.22; color: pal.surfaceFlat }
+                GradientStop { position: 1.0; color: pal.surfaceFlat }
             }
         }
 
@@ -511,7 +616,7 @@ ApplicationWindow {
                             ? qsTr("tier-1 now routes to ") + win.cooledReroute
                             : qsTr("tier-1 runs are paused, not retried"))
                 color: pal.yellow
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * appSettings.fontScale)
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
             }
@@ -530,7 +635,7 @@ ApplicationWindow {
                     anchors.centerIn: parent
                     text: qsTr("Reroute now")
                     color: pal.yellow
-                    font.pixelSize: 10
+                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                 }
                 MouseArea {
                     id: rerouteArea
@@ -554,7 +659,7 @@ ApplicationWindow {
                     anchors.centerIn: parent
                     text: "✕"
                     color: pal.yellow
-                    font.pixelSize: 10
+                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                 }
                 MouseArea {
                     id: stripArea
@@ -614,12 +719,12 @@ ApplicationWindow {
                     Text {
                         text: "＋"
                         color: pal.text
-                        font.pixelSize: 14
+                        font.pixelSize: Math.round(14 * appSettings.fontScale)
                     }
                     Text {
                         text: qsTr("New chat")
                         color: pal.text
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * appSettings.fontScale)
                     }
                 }
                 MouseArea {
@@ -636,7 +741,7 @@ ApplicationWindow {
             Text {
                 text: qsTr("RECENT")
                 color: pal.muted
-                font.pixelSize: 10
+                font.pixelSize: Math.round(10 * appSettings.fontScale)
                 font.letterSpacing: 1.2
                 Layout.leftMargin: 4
             }
@@ -689,7 +794,7 @@ ApplicationWindow {
                                 text: title
                                 color: pal.text
                                 opacity: 0.9
-                                font.pixelSize: 13
+                                font.pixelSize: Math.round(13 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -697,7 +802,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 text: bot
                                 color: pal.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
                             }
@@ -707,7 +812,7 @@ ApplicationWindow {
                             Layout.topMargin: 6
                             text: when
                             color: pal.muted
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -743,7 +848,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     text: qsTr("pc-Handler · idle")
                     color: pal.muted
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                     textFormat: Text.PlainText
                 }
             }
@@ -770,7 +875,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         text: qsTr("Notifications")
                         color: pal.text
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * appSettings.fontScale)
                         opacity: 0.85
                     }
                     Rectangle {
@@ -785,7 +890,7 @@ ApplicationWindow {
                             anchors.centerIn: parent
                             text: win.unreadCount
                             color: pal.accentText
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                             font.weight: Font.DemiBold
                         }
                     }
@@ -821,7 +926,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         text: qsTr("Ledger")
                         color: pal.text
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * appSettings.fontScale)
                         opacity: 0.85
                     }
                 }
@@ -856,7 +961,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         text: qsTr("Settings")
                         color: pal.text
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * appSettings.fontScale)
                         opacity: 0.85
                     }
                 }
@@ -1108,7 +1213,7 @@ ApplicationWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: qsTr("Notifications")
                         color: pal.text
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * appSettings.fontScale)
                         font.weight: Font.DemiBold
                         textFormat: Text.PlainText
                     }
@@ -1127,7 +1232,7 @@ ApplicationWindow {
                             anchors.centerIn: parent
                             text: qsTr("Mark all read")
                             color: pal.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                         }
                         MouseArea {
                             id: markAllArea
@@ -1168,7 +1273,7 @@ ApplicationWindow {
                             width: parent.width - 70
                             text: modelData.title
                             color: pal.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                             font.weight: modelData.unread ? Font.DemiBold : Font.Normal
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
@@ -1179,7 +1284,7 @@ ApplicationWindow {
                             width: parent.width - 70
                             text: modelData.body
                             color: pal.muted
-                            font.pixelSize: 10
+                            font.pixelSize: Math.round(10 * appSettings.fontScale)
                             elide: Text.ElideRight
                             textFormat: Text.PlainText
                         }
@@ -1188,7 +1293,7 @@ ApplicationWindow {
                             y: 42
                             text: modelData.page === "runs" ? qsTr("Open runs") : qsTr("Open ") + modelData.page
                             color: pal.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                             opacity: 0.8
                             textFormat: Text.PlainText
                         }
@@ -1198,7 +1303,7 @@ ApplicationWindow {
                             y: 9
                             text: modelData.when
                             color: pal.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                             textFormat: Text.PlainText
                         }
                         Rectangle {
@@ -1237,7 +1342,7 @@ ApplicationWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: qsTr("Notification settings")
                         color: pal.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                     Text {
@@ -1246,7 +1351,7 @@ ApplicationWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "→"
                         color: pal.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                     }
                     MouseArea {
                         anchors.fill: parent

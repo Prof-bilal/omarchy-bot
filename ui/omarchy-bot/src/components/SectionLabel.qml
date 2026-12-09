@@ -7,7 +7,7 @@ Text {
 
     text: title
     color: colors ? colors.muted : "gray"
-    font.pixelSize: 10
+    font.pixelSize: Math.round(10 * appSettings.fontScale)
     font.letterSpacing: 1.1
     textFormat: Text.PlainText
 }

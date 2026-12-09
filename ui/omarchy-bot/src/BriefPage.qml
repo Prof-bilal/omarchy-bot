@@ -144,7 +144,7 @@ Item {
                                 + page.countFor("partial") + qsTr(" partial · ") + page.countFor("killed") + qsTr(" killed · ran Sunday 06:00")
                               : page.items.length + qsTr(" ideas · ") + page.countFor("verified") + qsTr(" verified · archived")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         elide: Text.ElideRight
                         width: parent.width
                         textFormat: Text.PlainText
@@ -167,12 +167,12 @@ Item {
                         Text {
                             text: qsTr("Week ") + page.week
                             color: page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         Text {
                             text: "⌄"
                             color: page.colors.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -201,12 +201,12 @@ Item {
                         Text {
                             text: "↻"
                             color: page.colors.muted
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                         Text {
                             text: page.rerunning ? qsTr("Running…") : qsTr("Run brief now")
                             color: page.rerunning ? page.colors.muted : page.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
                     MouseArea {
@@ -232,7 +232,7 @@ Item {
             Layout.leftMargin: 28
             Layout.rightMargin: 22
             Layout.topMargin: 12
-            Layout.preferredHeight: 26
+            Layout.preferredHeight: implicitHeight
             spacing: 6
 
             Repeater {
@@ -299,7 +299,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData.verdict.toUpperCase()
                                     color: page.verdictColor(modelData.verdict)
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                     font.letterSpacing: 0.8
                                 }
                             }
@@ -310,7 +310,7 @@ Item {
                                 width: parent.width - 28
                                 text: modelData.title
                                 color: page.colors.text
-                                font.pixelSize: 14
+                                font.pixelSize: Math.round(14 * appSettings.fontScale)
                                 font.weight: Font.DemiBold
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
@@ -324,7 +324,7 @@ Item {
                                 text: modelData.evidence
                                 color: page.colors.text
                                 opacity: 0.78
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 wrapMode: Text.WordWrap
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
@@ -336,7 +336,7 @@ Item {
                                 width: parent.width - 28
                                 text: qsTr("PROPOSAL")
                                 color: page.colors.muted
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 font.letterSpacing: 1
                             }
                             Text {
@@ -347,7 +347,7 @@ Item {
                                 text: modelData.proposal
                                 color: page.colors.text
                                 opacity: 0.85
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 wrapMode: Text.WordWrap
                                 elide: Text.ElideRight
                                 textFormat: Text.PlainText
@@ -375,14 +375,14 @@ Item {
                                             anchors.centerIn: parent
                                             text: modelData
                                             color: page.colors.muted
-                                            font.pixelSize: 9
+                                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                                         }
                                     }
                                 }
                                 Text {
                                     text: qsTr("effort ") + modelData.effort
                                     color: page.colors.muted
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
@@ -406,7 +406,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: qsTr("Adopt idea")
                                         color: modelData.verdict === "killed" ? page.colors.muted : page.colors.accentText
-                                        font.pixelSize: 11
+                                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     }
                                     MouseArea {
                                         anchors.fill: parent
@@ -430,7 +430,7 @@ Item {
                                         anchors.centerIn: parent
                                         text: "✓ " + qsTr("Adopted · queued for the crew")
                                         color: page.colors.green
-                                        font.pixelSize: 11
+                                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     }
                                 }
 
@@ -444,7 +444,7 @@ Item {
                                         anchors.fill: parent
                                         text: qsTr("Ask why")
                                         color: askWhyArea.containsMouse ? page.colors.text : page.colors.muted
-                                        font.pixelSize: 11
+                                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                                     }
                                     MouseArea {
                                         id: askWhyArea
@@ -501,7 +501,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.k
                                     color: page.colors.muted
-                                    font.pixelSize: 11
+                                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                                 }
                                 Rectangle {
                                     anchors.right: parent.right
@@ -524,7 +524,7 @@ Item {
                                     anchors.rightMargin: 100
                                     text: modelData.n
                                     color: page.colors.text
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                             }
                         }
@@ -537,18 +537,22 @@ Item {
                 }
                 Rectangle {
                     width: parent.width
-                    height: 96
+                    // Follows the text: at a larger text size the third line
+                    // wraps and a fixed height would clip it.
+                    height: howText.implicitHeight + 28
                     radius: 14
                     color: page.colors.surface
                     border.width: 1
                     border.color: page.colors.border
 
                     Text {
-                        anchors.fill: parent
-                        anchors.margins: 14
+                        id: howText
+                        x: 14
+                        y: 14
+                        width: parent.width - 28
                         text: qsTr("Archivist read 41 notes and 6 sessions.\nResearcher checked 7 sources.\nAnalyst compared 2 weeks of git.")
                         color: page.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         lineHeight: 1.5
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
@@ -563,7 +567,7 @@ Item {
                     width: parent.width
                     text: qsTr("Sunday 06:00 · tier 1 only, no quota spent")
                     color: page.colors.muted
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * appSettings.fontScale)
                     wrapMode: Text.WordWrap
                     textFormat: Text.PlainText
                 }
@@ -625,12 +629,12 @@ Item {
                         Text {
                             text: modelData.label
                             color: page.colors.text
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * appSettings.fontScale)
                         }
                         Text {
                             text: modelData.detail
                             color: page.colors.muted
-                            font.pixelSize: 9
+                            font.pixelSize: Math.round(9 * appSettings.fontScale)
                         }
                     }
                     Text {
@@ -640,7 +644,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "✓"
                         color: page.colors.accent
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: weekPickArea

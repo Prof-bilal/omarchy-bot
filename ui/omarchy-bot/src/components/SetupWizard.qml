@@ -60,14 +60,14 @@ Item {
                     Text {
                         text: qsTr("Set up Omarchy Bot")
                         color: root.colors.text
-                        font.pixelSize: 16
+                        font.pixelSize: Math.round(16 * appSettings.fontScale)
                         font.weight: Font.DemiBold
                     }
                     Text {
                         text: qsTr("Step ") + (root.step + 1) + qsTr(" of 3 · ")
                               + (root.step === 0 ? qsTr("agents") : root.step === 1 ? qsTr("sources") : qsTr("starter crew"))
                         color: root.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                     }
                 }
 
@@ -83,7 +83,7 @@ Item {
                         anchors.centerIn: parent
                         text: "✕"
                         color: root.colors.muted
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: wizardClose
@@ -119,7 +119,7 @@ Item {
                         width: parent.width
                         text: qsTr("These CLIs are already signed in on this machine. Omarchy Bot uses those sessions — no API keys.")
                         color: root.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
@@ -147,12 +147,12 @@ Item {
                                 Text {
                                     text: modelData.name
                                     color: root.colors.text
-                                    font.pixelSize: 12
+                                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 }
                                 Text {
                                     text: modelData.cmd + " · v" + modelData.ver
                                     color: root.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                             }
                             Row {
@@ -170,7 +170,7 @@ Item {
                                 Text {
                                     text: qsTr("signed in")
                                     color: root.colors.green
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                             }
                         }
@@ -182,7 +182,7 @@ Item {
                         width: parent.width
                         text: qsTr("Signed in as abullah · quotas are read from each CLI's own session file.")
                         color: root.colors.muted
-                        font.pixelSize: 10
+                        font.pixelSize: Math.round(10 * appSettings.fontScale)
                         textFormat: Text.PlainText
                     }
                 }
@@ -197,7 +197,7 @@ Item {
                         width: parent.width
                         text: qsTr("Pick what the crew may read. These are the same switches as Settings → Permissions, and they apply to every bot.")
                         color: root.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
@@ -216,7 +216,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: "✓"
                                 color: root.colors.accentText
-                                font.pixelSize: 9
+                                font.pixelSize: Math.round(9 * appSettings.fontScale)
                             }
                         }
                         Text {
@@ -224,7 +224,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: qsTr("Your notes and documents")
                             color: root.colors.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * appSettings.fontScale)
                         }
                     }
 
@@ -255,7 +255,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: "✓"
                                     color: root.colors.accentText
-                                    font.pixelSize: 9
+                                    font.pixelSize: Math.round(9 * appSettings.fontScale)
                                 }
                             }
                             Text {
@@ -263,7 +263,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: modelData.name
                                 color: root.colors.text
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                             Text {
@@ -275,7 +275,7 @@ Item {
                                 elide: Text.ElideRight
                                 text: modelData.off
                                 color: root.colors.muted
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 textFormat: Text.PlainText
                             }
                             MouseArea {
@@ -297,7 +297,7 @@ Item {
                         width: parent.width
                         text: qsTr("Three bots to start. They observe first and only propose — nothing leaves this machine without you.")
                         color: root.colors.muted
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * appSettings.fontScale)
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
                     }
@@ -333,13 +333,13 @@ Item {
                                 Text {
                                     text: modelData.name
                                     color: root.colors.text
-                                    font.pixelSize: 12
+                                    font.pixelSize: Math.round(12 * appSettings.fontScale)
                                     font.weight: Font.DemiBold
                                 }
                                 Text {
                                     text: modelData.role
                                     color: root.colors.muted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Math.round(10 * appSettings.fontScale)
                                 }
                             }
                             Text {
@@ -348,7 +348,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: "✓"
                                 color: root.colors.green
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * appSettings.fontScale)
                             }
                         }
                     }
@@ -375,7 +375,7 @@ Item {
                         anchors.centerIn: parent
                         text: qsTr("Back")
                         color: root.colors.text
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                     }
                     MouseArea {
                         id: backArea
@@ -399,7 +399,7 @@ Item {
                         anchors.centerIn: parent
                         text: root.step === 2 ? qsTr("Start watching") : qsTr("Continue")
                         color: root.colors.accentText
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * appSettings.fontScale)
                     }
                     MouseArea {
                         anchors.fill: parent
